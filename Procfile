@@ -1,1 +1,1 @@
-web: gunicorn marketplacesite.wsgi --log-file --chdir marketplacesite
+web: gunicorn marketplacesite.wsgi --chdir marketplacesite
