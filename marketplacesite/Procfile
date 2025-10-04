@@ -1,1 +1,1 @@
-web: gunicorn marketplacesite.wsgi
+web: waitress-serve --port=127.0.0.1:8000 marketplacesite.wsgi:application
