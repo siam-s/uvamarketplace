@@ -20,5 +20,5 @@ from marketplacesite.homepage.views import homepage
 
 urlpatterns = [
     # path('admin/', admin.site.urls),
-    path('', homepage, name='homepage'),
+    path('', homepage),
 ]
