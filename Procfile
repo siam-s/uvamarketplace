@@ -1,1 +1,0 @@
-web: gunicorn marketplacesite.wsgi.application --log-file -
