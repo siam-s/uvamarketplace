@@ -1,0 +1,17 @@
+{% load socialaccount %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication</title> <!-- Will change as needed -->
+</head>
+<body>
+    <h1>Welcome to the Authentication Page</h1>
+    {% if user.is_authenticated %}
+    <p>Hello, {{ user.username }}! You are logged in.</p>
+    {% else %}
+    <a href="{% provider_login_url 'google' %}">Login with Google</a>
+    {% endif %}
+</body>
+</html>
