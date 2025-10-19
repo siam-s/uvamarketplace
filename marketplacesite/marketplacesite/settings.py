@@ -14,6 +14,7 @@ from pathlib import Path
 import django_heroku
 import os
 from dotenv import load_dotenv
+import dj_database_url
 
 load_dotenv()
 
@@ -29,7 +30,7 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['https://uva-marketplace-a230050dc51c.herokuapp.com', 'localhost', '127.0.0.1']
 
 
 # Application definition
@@ -63,6 +64,8 @@ MIDDLEWARE = [
     'allauth.account.middleware.AccountMiddleware',
 ]
 
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
 ROOT_URLCONF = 'marketplacesite.urls'
 
 TEMPLATES = [
@@ -87,10 +90,7 @@ WSGI_APPLICATION = 'marketplacesite.wsgi.application'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.config(conn_max_age=600, ssl_require=True)
 }
 
 
