@@ -1,0 +1,17 @@
+{% load socialaccount %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication</title> <!-- Will change as needed -->
+</head>
+<body>
+    {% if user.is_superuser %}
+    <h1>Admin Page</h1>
+    {% else %}
+    <h1>Profile Page</h1>
+    {% endif %}    
+    <p>Username: {{ user.username }}</p>
+</body>
+</html>
