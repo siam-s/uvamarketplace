@@ -1,17 +1,31 @@
 {% load socialaccount %}
+{% load static %}{% load static %}
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Authentication</title> <!-- Will change as needed -->
-</head>
-<body>
-    <h1>Welcome to the Authentication Page</h1>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Authentication</title>
+    <link rel="stylesheet" href="{% static 'css/global.css' %}" />
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <a href="{% url 'homepage' %}">
+          <h1>UVAMarket</h1>
+        </a>
+      </div>
+    </header>
+    <section>
+      <h1>Welcome to the Authentication Page</h1>
     {% if user.is_authenticated %}
     <meta http-equiv="refresh" content="1; url=/app/profile/" />
     {% else %}
     <a href="{% provider_login_url 'google' %}">Login with Google</a>
     {% endif %}
-</body>
+    </section>
+    <footer>
+      © 2025 UVAMarket. Built for the University of Virginia community.
+    </footer>
+  </body>
 </html>
