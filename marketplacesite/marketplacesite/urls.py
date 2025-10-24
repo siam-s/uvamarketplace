@@ -21,7 +21,8 @@ from django.contrib.auth.views import LogoutView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('app/',include('auth_app.urls')), # app_auth urls
+    path('auth/',include('auth_app.urls')), # app_auth urls
+    path('profile/', include('profilepage.urls')), # profile page urls
 
     path('', include('homepage.urls')),
     path('accounts/', include('allauth.urls')), # all OAuth operations will be performed under this route

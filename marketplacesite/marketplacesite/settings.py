@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'django.contrib.sites',
     # pages
     'homepage',
+    'profilepage',
     # auth
     'auth_app',
     'allauth',
@@ -64,7 +65,8 @@ MIDDLEWARE = [
     'allauth.account.middleware.AccountMiddleware',
 ]
 
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_ROOT = BASE_DIR / 'static'
+STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static'),]
 
 ROOT_URLCONF = 'marketplacesite.urls'
 
@@ -164,5 +166,5 @@ SOCIALACCOUNT_PROVIDERS = {
 # CHANGE THIS VALUE AS NEEDED; 1 FOR FIRST SITE, 2 FOR SECOND SITE, ETC.
 SITE_ID = 1
 
-LOGIN_REDIRECT_URL = '/profile/'
+LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
