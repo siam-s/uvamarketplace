@@ -1,11 +1,11 @@
 {% load socialaccount %}
-{% load static %}{% load static %}
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Authentication</title>
+    <title>Login</title>
     <link rel="stylesheet" href="{% static 'css/global.css' %}" />
   </head>
   <body>
@@ -16,14 +16,33 @@
         </a>
       </div>
     </header>
+
     <section>
-      <h1>Welcome to the Authentication Page</h1>
-    {% if user.is_authenticated %}
-    <meta http-equiv="refresh" content="1; url=/app/profile/" />
-    {% else %}
-    <a href="{% provider_login_url 'google' %}">Login with Google</a>
-    {% endif %}
+      {% if user.is_authenticated %}
+        <meta http-equiv="refresh" content="1; url=/app/profile/" />
+      {% else %}
+        <h1>Login to UVAMarket</h1>
+
+        <!-- Google login -->
+        <a href="{% url 'google_direct_login' %}">
+            <button type="button">Login with Google</button>
+        </a>
+
+        <hr>
+
+        <!-- Traditional login form -->
+        <form method="post" action="{% url 'account_login' %}">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit">Login</button>
+        </form>
+
+        <p>Don't have an account?
+          <a href="{% url 'account_signup' %}">Sign up</a>
+        </p>
+      {% endif %}
     </section>
+
     <footer>
       © 2025 UVAMarket. Built for the University of Virginia community.
     </footer>

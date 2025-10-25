@@ -15,7 +15,7 @@
         </a>
       </div>
       {% if not user.is_authenticated %}
-        <a href="{% url 'login' %}">
+        <a href="{% url 'google_direct_login' %}">
         <button>Login / Sign Up</button>
         </a>
       {% else %}
@@ -35,7 +35,7 @@
           Grounds.
         </p>
         {% if not user.is_authenticated %}
-        <a href="{% url 'login' %}">
+        <a href="{% url 'google_direct_login' %}">
           <button>Login / Sign Up</button>
         </a>
         {% else %}
