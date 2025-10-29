@@ -1,12 +1,25 @@
-from django.shortcuts import render, redirect
-from django.http import HttpRequest, HttpResponse, StreamingHttpResponse
+from django.shortcuts import render, redirect, get_object_or_404
+from django.http import HttpRequest, HttpResponse
 from django.contrib.auth.decorators import login_required
+from .models import ChatRoom
+from django.contrib.auth.models import User
 # Create your views here.
 
 @login_required # Only logged-in users can access the chat page
 def lobby(request: HttpRequest) -> HttpResponse:
     request.session['username'] = request.user.username
-    return render(request, "lobby.html")
+    rooms = request.user.chat_rooms.all()
+    return render(request, "lobby.html", {'rooms': rooms})
 
+@login_required
 def room(request: HttpRequest, room_name: str) -> HttpResponse:
-    return render(request, "chatroom.html", {'room_name': room_name})
+    room = get_object_or_404(ChatRoom, name=room_name, members = request.user)
+    return render(request, "chat/room.html", {'room': room})
+
+@login_required
+def start_private_chat(request, username):
+    other_user = get_object_or_404(User, username=username)
+    room_name = f"pm_{min(request.user.id, other_user.id)}_{max(request.user.id, other_user.id)}"
+    room, created = ChatRoom.objects.get_or_create(name=room_name, is_group=False)
+    room.members.add(request.user, other_user)
+    return redirect('room', room_name=room.name)

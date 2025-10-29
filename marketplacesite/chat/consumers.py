@@ -1,0 +1,70 @@
+# Async handler that sends and receives messages over WebSocket for chat functionality
+
+import json
+from channels.generic.websocket import AsyncWebsocketConsumer
+from django.contrib.auth.models import User
+from .models import ChatRoom, Message
+
+class ChatConsumer(AsyncWebsocketConsumer):
+    async def connect(self):
+        self.room_name = self.scope['url_route']['kwargs']['room_name']
+        self.room_group_name = f'chat_{self.room_name}'
+        user = self.scope["user"]
+
+        # Verify that the user is a member of the chat room
+        try:
+            room = await self.get_room()
+            if not await self.user_in_room(user, room):
+                await self.close()
+                return
+        except ChatRoom.DoesNotExist:
+            await self.close()
+            return
+        # Join room group
+        await self.channel_layer.group_add(
+            self.room_group_name,
+            self.channel_name
+        )
+        await self.accept()
+    async def disconnect(self, close_code):
+        await self.channel_layer.group_discard(
+            self.room_group_name, self.channel_name
+        )
+    async def receive(self, text_data):
+        user = self.scope["user"]
+        text_data_json = json.loads(text_data)
+        message = text_data_json['message']
+
+        room = await self.get_room()
+        msg = Message.objects.create(room=room, sender=user, content=message)
+        await self.channel_layer.group_send(
+            self.room_group_name,
+            {
+                'type': 'chat_message',
+                'message': msg.content,
+                'sender': user.username,
+                'timestamp': msg.timestamp.isoformat(),
+            }
+        )
+    async def chat_message(self, event):
+        await self.send(text_data=json.dumps({
+            'message': event['message'],
+            'sender': event['sender'],
+            'timestamp': event['timestamp'],
+        }))
+
+    @staticmethod
+    async def get_room(room_name):
+        from channels.db import database_sync_to_async
+        @database_sync_to_async
+        def _get():
+            return ChatRoom.objects.get(name = room_name)
+        return await _get()
+    
+    @staticmethod
+    async def user_in_room(room, user):
+        from channels.db import database_sync_to_async
+        @database_sync_to_async
+        def _check():
+            return room.members.filter(id=user.id).exists()
+        return await _check()
