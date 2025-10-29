@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>{{ room.name }}</title>
+</head>
+<body>
+  <h2>Room: {{ room.name }}</h2>
+  <div id="chat-log"></div>
+  <input id="chat-message-input" type="text" size="100">
+  <input id="chat-message-submit" type="button" value="Send">
+
+  <script>
+    const roomName = "{{ room.name }}";
+    const chatSocket = new WebSocket(
+        'ws://' + window.location.host + '/ws/chat/' + roomName + '/'
+    );
+
+    chatSocket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        document.querySelector('#chat-log').innerHTML +=
+            `<p><b>${data.sender}:</b> ${data.message}</p>`;
+    };
+
+    document.querySelector('#chat-message-submit').onclick = function() {
+        const messageInput = document.querySelector('#chat-message-input');
+        chatSocket.send(JSON.stringify({'message': messageInput.value}));
+        messageInput.value = '';
+    };
+  </script>
+</body>
+</html>
