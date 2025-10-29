@@ -36,6 +36,7 @@ ALLOWED_HOSTS = ['https://uva-marketplace-a230050dc51c.herokuapp.com', 'localhos
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -53,6 +54,7 @@ INSTALLED_APPS = [
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
     "verify_email.apps.VerifyEmailConfig",
+    'chat'
 ]
 
 MIDDLEWARE = [
@@ -87,6 +89,7 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'marketplacesite.wsgi.application'
+ASGI_APPLICATION = 'marketplacesite.asgi.application'
 
 
 # Database
