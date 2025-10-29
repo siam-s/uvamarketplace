@@ -20,12 +20,12 @@ from django.views.generic import TemplateView
 from django.contrib.auth.views import LogoutView
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('auth/',include('auth_app.urls')), # app_auth urls
-    path('profile/', include('profilepage.urls')), # profile page urls
-
-    path('', include('homepage.urls')),
-    path('accounts/', include('allauth.urls')), # all OAuth operations will be performed under this route
-    path('logout', LogoutView.as_view()) # default Django logout view at /logout, might want to change to our own view later
+    path('', include('homepage.urls')), # homepage
+    path('admin/', admin.site.urls), # admin
+    path('auth/',include('auth_app.urls')), # app_auth
+    path('profile/', include('profilepage.urls')), # profile page
+    path('accounts/', include('allauth.urls')), # OAuth operations
+    path('logout', LogoutView.as_view()), # default Django logout
+    path('verification/', include('verify_email.urls')), # email/computingID verification
 
 ]
