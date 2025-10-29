@@ -9,12 +9,13 @@ from django.contrib.auth.models import User
 def lobby(request: HttpRequest) -> HttpResponse:
     request.session['username'] = request.user.username
     rooms = request.user.chat_rooms.all()
-    return render(request, "lobby.html", {'rooms': rooms})
+    all_users = User.objects.exclude(id=request.user.id)
+    return render(request, "lobby.html", {'rooms': rooms, 'all_users': all_users})
 
 @login_required
 def room(request: HttpRequest, room_name: str) -> HttpResponse:
     room = get_object_or_404(ChatRoom, name=room_name, members = request.user)
-    return render(request, "chat/room.html", {'room': room})
+    return render(request, "room.html", {'room': room})
 
 @login_required
 def start_private_chat(request, username):
