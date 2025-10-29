@@ -11,5 +11,19 @@
       <p>You are not in any chats yet.</p>
     {% endfor %}
   </ul>
+  <h3>Start a private chat:</h3>
+    <ul>
+        {% for u in all_users %}
+            {% if u != user %}
+                <li>
+                    {{ u.username }}
+                    <form action="{% url 'private_chat' u.username %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit">Message</button>
+                    </form>
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
 </body>
 </html>
