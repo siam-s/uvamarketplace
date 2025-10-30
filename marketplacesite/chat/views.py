@@ -24,3 +24,10 @@ def start_private_chat(request, username):
     room, created = ChatRoom.objects.get_or_create(name=room_name, is_group=False)
     room.members.add(request.user, other_user)
     return redirect('room', room_name=room.name)
+
+@login_required
+def ban_user(request, username):
+    user_to_ban = get_object_or_404(User, username=username)
+    user_to_ban.is_active = False
+    user_to_ban.save()
+    return redirect('lobby')

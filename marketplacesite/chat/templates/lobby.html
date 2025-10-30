@@ -3,6 +3,7 @@
 <head><title>Chat Lobby</title></head>
 <body>
   <h2>Welcome to the Lobby, {{ request.session.username }}</h2>
+
   <h3>Your chat rooms:</h3>
   <ul>
     {% for room in rooms %}
@@ -11,19 +12,27 @@
       <p>You are not in any chats yet.</p>
     {% endfor %}
   </ul>
+
   <h3>Start a private chat:</h3>
-    <ul>
-        {% for u in all_users %}
-            {% if u != user %}
-                <li>
-                    {{ u.username }}
-                    <form action="{% url 'private_chat' u.username %}" method="post" style="display:inline;">
-                        {% csrf_token %}
-                        <button type="submit">Message</button>
-                    </form>
-                </li>
-            {% endif %}
-        {% endfor %}
-    </ul>
+  <ul>
+    {% for u in all_users %}
+      {% if u != user %}
+        <li>
+          {{ u.username }}
+          <form action="{% url 'private_chat' u.username %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit">Message</button>
+          </form>
+
+          {% if user.is_staff or user.is_superuser %}
+            <form action="{% url 'ban_user' u.username %}" method="post" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" style="color: white; background-color: red;">Ban</button>
+            </form>
+          {% endif %}
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
 </body>
 </html>
