@@ -25,9 +25,9 @@
           </form>
 
           {% if user.is_staff or user.is_superuser %}
-            <form action="{% url 'ban_user' u.username %}" method="post" style="display:inline;">
+            <form action="{% url 'mod_menu' u.username %}" method="post" style="display:inline;">
               {% csrf_token %}
-              <button type="submit" style="color: white; background-color: red;">Ban</button>
+              <button type="submit" style="color: white; background-color: red;">Mod Action</button>
             </form>
           {% endif %}
         </li>
