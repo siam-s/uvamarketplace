@@ -3,6 +3,9 @@ from django.http import HttpRequest, HttpResponse
 from django.contrib.auth.decorators import login_required
 from .models import ChatRoom
 from django.contrib.auth.models import User
+from moderation.models import Mute
+from datetime import datetime, timezone
+
 # Create your views here.
 
 @login_required # Only logged-in users can access the chat page
@@ -15,7 +18,10 @@ def lobby(request: HttpRequest) -> HttpResponse:
 @login_required
 def room(request: HttpRequest, room_name: str) -> HttpResponse:
     room = get_object_or_404(ChatRoom, name=room_name, members = request.user)
-    return render(request, "room.html", {'room': room})
+    mutes = Mute.objects.filter(end_time__gt=datetime.now(timezone.utc)).filter(user=request.user)
+    is_muted = mutes.count() > 0
+
+    return render(request, "room.html", {'room': room, 'is_muted': is_muted})
 
 @login_required
 def start_private_chat(request, username):
@@ -24,10 +30,3 @@ def start_private_chat(request, username):
     room, created = ChatRoom.objects.get_or_create(name=room_name, is_group=False)
     room.members.add(request.user, other_user)
     return redirect('room', room_name=room.name)
-
-@login_required
-def ban_user(request, username):
-    user_to_ban = get_object_or_404(User, username=username)
-    user_to_ban.is_active = False
-    user_to_ban.save()
-    return redirect('lobby')

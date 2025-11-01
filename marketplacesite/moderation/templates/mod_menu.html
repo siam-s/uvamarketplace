@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title> Moderate {{ user.username }}</title>
+</head>
+<body>
+  <h2>Moderation actions for {{ user.username }}</h2>
+  <form action="{% url 'action_user' user.username %}" method="post" style="display:inline;">
+    {% csrf_token %}
+    <input id="reason" name="reason" type="text" size="100"><br>
+    <p>End date</p>
+    <input id="end_time" name="end_time" type="datetime-local"><br> <br>
+    <input type="submit" name="ban" value="Ban"/>
+    <input type="submit" name="mute" value="Mute"/>
+  </form>
+</body>
+</html>
