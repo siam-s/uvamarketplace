@@ -31,3 +31,16 @@ def ban_user(request, username):
     user_to_ban.is_active = False
     user_to_ban.save()
     return redirect('lobby')
+
+@login_required
+def create_group_chat(request):
+    if request.method == 'POST':
+        group_name = request.POST.get('group_name')
+        member_usernames = request.POST.getlist('members')
+        members = User.objects.filter(pk__in=member_usernames)
+        group_room = ChatRoom.objects.create(name=group_name, is_group=True)
+        group_room.members.add(request.user, *members)
+        return redirect('room', room_name=group_room.name)
+    else:
+        all_users = User.objects.exclude(id=request.user.id)
+        return render(request, "create_group_chat.html", {'all_users': all_users})

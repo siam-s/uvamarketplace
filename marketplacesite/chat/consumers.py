@@ -13,8 +13,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
         # Verify that the user is a member of the chat room
         try:
-            room = await self.get_room()
-            if not await self.user_in_room(user, room):
+            room = await self.get_room(self.room_name)
+            if not await self.user_in_room(room, user):
                 await self.close()
                 return
         except ChatRoom.DoesNotExist:
@@ -35,8 +35,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
         text_data_json = json.loads(text_data)
         message = text_data_json['message']
 
-        room = await self.get_room()
-        msg = Message.objects.create(room=room, sender=user, content=message)
+        room = await self.get_room(self.room_name)
+        msg = await self.create_message(room, user, message) 
         await self.channel_layer.group_send(
             self.room_group_name,
             {
@@ -68,3 +68,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
         def _check():
             return room.members.filter(id=user.id).exists()
         return await _check()
+    @staticmethod
+    async def create_message(room, user, content):
+        from channels.db import database_sync_to_async
+        @database_sync_to_async
+        def _create():
+            return Message.objects.create(room=room, sender=user, content=content)
+        return await _create()
