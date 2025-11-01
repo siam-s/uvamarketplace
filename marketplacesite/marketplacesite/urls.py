@@ -27,7 +27,8 @@ urlpatterns = [
     path('accounts/', include('allauth.urls')), # OAuth operations
     path('logout', LogoutView.as_view()), # default Django logout
     path('verification/', include('verify_email.urls')), # email/computingID verification
-    path('chat/', include("chat.urls")), # chat app
+    path('chat/', include("chat.urls")), # chat app,
+    path('mod/', include("moderation.urls")), # moderation app
     
 
 ]

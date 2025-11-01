@@ -54,7 +54,8 @@ INSTALLED_APPS = [
     'allauth.socialaccount.providers.google',
     "verify_email.apps.VerifyEmailConfig",
     'channels',
-    'chat'
+    'chat',
+    'moderation'
     
 ]
 
@@ -67,6 +68,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'allauth.account.middleware.AccountMiddleware',
+    'moderation.middleware.ModerationMiddleware',
 ]
 
 STATIC_ROOT = BASE_DIR / 'static'
@@ -177,7 +179,7 @@ SOCIALACCOUNT_PROVIDERS = {
 
 SITE_ID = 1
 
-LOGIN_REDIRECT_URL = '/'
+LOGIN_REDIRECT_URL = '/auth'
 LOGOUT_REDIRECT_URL = '/'
 
 # AWS S3 Settings
