@@ -164,7 +164,7 @@ SOCIALACCOUNT_PROVIDERS = {
     }
 }
 
-SITE_ID = 1
+SITE_ID = 35
 
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
@@ -190,3 +190,5 @@ EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
 EMAIL_USE_TLS = True
 EMAIL_USE_SSL = False
 DEFAULT_FROM_EMAIL = 'UVAMarketplace <tech.uvamarketplace@gmail.com>'
+
+ACCOUNT_EMAIL_SUBJECT_PREFIX = "[UVAMarketplace] "
