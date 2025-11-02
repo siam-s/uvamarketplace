@@ -52,7 +52,6 @@ INSTALLED_APPS = [
     'allauth.account',
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
-    "verify_email.apps.VerifyEmailConfig",
     'channels',
     'chat',
     'moderation'
