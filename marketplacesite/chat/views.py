@@ -11,9 +11,9 @@ from datetime import datetime, timezone
 @login_required # Only logged-in users can access the chat page
 def lobby(request: HttpRequest) -> HttpResponse:
     request.session['username'] = request.user.username
-    rooms = request.user.chat_rooms.all()
-    all_users = User.objects.exclude(id=request.user.id)
-    return render(request, "lobby.html", {'rooms': rooms, 'all_users': all_users})
+    rooms = ChatRoom.objects.filter(members=request.user).order_by('name')
+    all_users = User.objects.exclude(id=request.user.id).order_by('username')
+    return render(request, "lobby.html", {'rooms': rooms, 'all_users': all_users, 'user': request.user})
 
 @login_required
 def room(request: HttpRequest, room_name: str) -> HttpResponse:
@@ -42,8 +42,8 @@ def ban_user(request, username):
 def create_group_chat(request):
     if request.method == 'POST':
         group_name = request.POST.get('group_name')
-        member_usernames = request.POST.getlist('members')
-        members = User.objects.filter(pk__in=member_usernames)
+        member_ids = request.POST.getlist('members')
+        members = User.objects.filter(id__in=member_ids)
         group_room = ChatRoom.objects.create(name=group_name, is_group=True)
         group_room.members.add(request.user, *members)
         return redirect('room', room_name=group_room.name)
