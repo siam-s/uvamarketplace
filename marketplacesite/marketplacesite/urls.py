@@ -26,6 +26,6 @@ urlpatterns = [
     path('profile/', include('profilepage.urls')), # profile page
     path('accounts/', include('allauth.urls')), # OAuth operations
     path('logout', LogoutView.as_view()), # default Django logout
-    path('verification/', include('verify_email.urls')), # email/computingID verification
+#    path('verification/', include('verify_email.urls')), # email/computingID verification
 
 ]
