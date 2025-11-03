@@ -54,7 +54,7 @@ INSTALLED_APPS = [
     'allauth.socialaccount.providers.google',
     'channels',
     'chat',
-    'moderation'
+    'moderation',
     
 ]
 
