@@ -104,10 +104,7 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [{
-                "address": (url.hostname, url.port),
-                "password": url.password,
-            }],
+            "hosts": [redis_url],
         },
     }
 }
