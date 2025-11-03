@@ -17,7 +17,7 @@ from django.core.asgi import get_asgi_application
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.append(str(BASE_DIR))
 
-from chat import routing
+import chat.routing
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'marketplacesite.marketplacesite.settings')
 django_asgi_app = get_asgi_application()
