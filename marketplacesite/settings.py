@@ -96,17 +96,11 @@ ASGI_APPLICATION = 'marketplacesite.asgi.application'
 
 redis_url = os.environ.get("REDIS_URL", "redis://localhost:6379")
 
-# Parse Heroku REDIS_URL
-url = urlparse(redis_url)
-    
-
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [redis_url],   
-            "ssl": True,
-            "ssl_cert_reqs": None,
+            "hosts": [redis_url],
         },
     },
 }
