@@ -8,9 +8,7 @@ https://docs.djangoproject.com/en/5.2/howto/deployment/asgi/
 """
 
 import os
-import django
 import sys
-from django.conf import settings
 from channels.auth import AuthMiddlewareStack
 from pathlib import Path
 from channels.routing import ProtocolTypeRouter, URLRouter
@@ -18,10 +16,8 @@ from django.core.asgi import get_asgi_application
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.append(str(BASE_DIR))
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'marketplacesite.settings')
-django.setup()
-import chat.routing
 
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'marketplacesite.marketplacesite.settings')
 django_asgi_app = get_asgi_application()
 
 application = ProtocolTypeRouter({
