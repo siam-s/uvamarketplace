@@ -96,6 +96,13 @@ ASGI_APPLICATION = 'marketplacesite.asgi.application'
 
 redis_url = os.environ.get("REDIS_URL", "redis://localhost:6379")
 
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": os.environ.get('REDIS_URL')
+    }
+}
+
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
