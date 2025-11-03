@@ -1,1 +1,1 @@
-web: gunicorn marketplacesite.wsgi --port $PORT --bind 0.0.0.0 -v2
+web: daphne marketplacesite.asgi:application --port $PORT --bind 0.0.0.0 -v2
