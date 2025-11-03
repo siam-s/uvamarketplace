@@ -112,7 +112,6 @@ CHANNEL_LAYERS = {
         "CONFIG": {
             "hosts": [{
                 "address": redis_url,
-                "ssl": True,
                 "ssl_cert_reqs": None,  # disables cert verification, Heroku self-signed
             }],
         },
