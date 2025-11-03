@@ -173,7 +173,6 @@ SOCIALACCOUNT_PROVIDERS = {
 
 CSRF_TRUSTED_ORIGINS = [
     "https://uva-marketplace-a230050dc51c.herokuapp.com",
-    "http://uva-marketplace-a230050dc51c.herokuapp.com",
 ]
 
 SITE_ID = 35
