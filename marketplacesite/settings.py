@@ -99,7 +99,10 @@ redis_url = os.environ.get("REDIS_URL", "redis://localhost:6379")
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": os.environ.get('REDIS_URL')
+        "LOCATION": os.environ.get('REDIS_URL'),
+        "OPTIONS": {
+                "ssl_cert_reqs": None
+        }
     }
 }
 
