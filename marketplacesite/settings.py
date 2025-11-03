@@ -110,7 +110,11 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [redis_url],
+            "hosts": [{
+                "address": redis_url,
+                "ssl": True,
+                "ssl_cert_reqs": None,  # disables cert verification, Heroku self-signed
+            }],
         },
     },
 }
