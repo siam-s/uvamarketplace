@@ -1,1 +1,1 @@
-web: gunicorn marketplacesite.wsgi --chdir marketplacesite
+web: gunicorn marketplacesite.wsgi --port $PORT --bind 0.0.0.0 -v2
