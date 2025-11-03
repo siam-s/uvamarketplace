@@ -104,14 +104,13 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [{
-                "url": redis_url,
-                "ssl": True,
-                "ssl_cert_reqs": None,
-            }],
+            "hosts": [redis_url],   
+            "ssl": True,
+            "ssl_cert_reqs": None,
         },
-    }
+    },
 }
+
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
