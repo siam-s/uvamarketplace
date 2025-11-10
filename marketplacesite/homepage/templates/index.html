@@ -15,7 +15,7 @@
         </a>
       </div>
       {% if not user.is_authenticated %}
-        <a href="{% url 'google_direct_login' %}">
+        <a href="{% url 'auth_login' %}">
           <button>Login / Sign Up</button>
         </a>
       {% else %}
