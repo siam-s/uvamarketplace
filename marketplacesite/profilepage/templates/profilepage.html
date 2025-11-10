@@ -118,6 +118,19 @@
         color: var(--gray);
         margin-top: 4rem;
       }
+
+      button {
+        border: none;
+        padding: 8px 10px;
+        text-align: center;
+        border-radius: 10px;
+        background-color: #ddd;
+      }
+
+      button:hover {
+        background-color: #aaa;
+        cursor: pointer;
+      }
     </style>
   </head>
   <body>
@@ -143,6 +156,7 @@
           <h2>{{ user.username }}</h2>
           <p>{{ user.email }}</p>
           <p>{% if user.is_superuser %}Admin Account{% else %}Regular User{% endif %}</p>
+          <button>Edit Profile</button>
         </div>
       </div>
 
