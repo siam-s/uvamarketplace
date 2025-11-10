@@ -1,6 +1,7 @@
 .logo a {
   text-decoration: none;
 }
+
 body {
   font-family: "Inter", sans-serif;
   margin: 0;
@@ -33,7 +34,7 @@ header button {
   font-weight: 600;
 }
 .hero {
-  background-image: url("https://news.virginia.edu/sites/default/files/article_image/rotunda_winter_ss_header_3-2.jpg");
+  background-image: url("../images/uvahome.jpg");
   background-size: cover;
   background-position: center;
   color: white;
@@ -138,4 +139,4 @@ footer {
   border-top: 1px solid #e5e7eb;
   color: #6b7280;
   font-size: 0.875rem;
-}
+} 

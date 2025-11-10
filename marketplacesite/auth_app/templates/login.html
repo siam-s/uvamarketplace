@@ -1,50 +1,60 @@
-{% load socialaccount %}
 {% load static %}
+{% load socialaccount %}
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Login</title>
-    <link rel="stylesheet" href="{% static 'css/global.css' %}" />
+    <title>Login | UVAMarket</title>
+    <link rel="stylesheet" href="{% static 'css/login.css' %}" />
   </head>
   <body>
-    <header>
-      <div class="logo">
-        <a href="{% url 'homepage' %}">
-          <h1>UVAMarket</h1>
-        </a>
+    <div class="page">
+      <!-- Left Side -->
+      <div class="left">
+        <div class="left-overlay">
+          <div class="text-block">
+            <h1>Find your next great deal</h1>
+            <p>Buy, sell, and trade safely within the UVA community.</p>
+          </div>
+        </div>
       </div>
-    </header>
 
-    <section>
-      {% if user.is_authenticated %}
-        <meta http-equiv="refresh" content="1; url=/app/profile/" />
-      {% else %}
-        <h1>Login to UVAMarket</h1>
+      <!-- Right Side -->
+      <div class="right">
+        <div class="form-box">
+          <h2>Welcome Back</h2>
+          <p class="subtitle">Sign in to continue to <span>UVAMarket</span></p>
 
-        <!-- Google login -->
-        <a href="{% url 'google_direct_login' %}">
-            <button type="button">Login with Google</button>
-        </a>
+          <form method="post" action="{% url 'account_login' %}">
+            {% csrf_token %}
+            <div class="input-field">
+              <label>Email</label>
+              <input type="text" name="login" placeholder="you@virginia.edu" required />
+            </div>
+            <div class="input-field">
+              <label>Password</label>
+              <input type="password" name="password" placeholder="••••••••" required />
+            </div>
 
-        <hr>
+            <div class="extras">
+              <label><input type="checkbox" /> Remember me</label>
+              <a href="#">Forgot password?</a>
+            </div>
 
-        <!-- Traditional login form -->
-        <form method="post" action="{% url 'account_login' %}">
-          {% csrf_token %}
-          {{ form.as_p }}
-          <button type="submit">Login</button>
-        </form>
+            <button type="submit" class="login-btn">Login</button>
+          </form>
 
-        <p>Don't have an account?
-          <a href="{% url 'account_signup' %}">Sign up</a>
-        </p>
-      {% endif %}
-    </section>
+          <div class="divider"><span>or</span></div>
 
-    <footer>
-      © 2025 UVAMarket. Built for the University of Virginia community.
-    </footer>
+          <a href="{% url 'google_direct_login' %}" class="google-btn">
+            <img src="{% static 'images/google_icon.png' %}" alt="Google logo" />
+              Continue with Google
+          </a>
+
+          <p class="signup">Don't have an account? <a href="{% url 'account_signup' %}">Register</a></p>
+        </div>
+      </div>
+    </div>
   </body>
 </html>

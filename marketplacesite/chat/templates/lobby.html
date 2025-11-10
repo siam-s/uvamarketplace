@@ -1,15 +1,140 @@
 {% load static %}
 <!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chat Lobby</title>
-  <link rel="stylesheet" href="{% static 'css/global.css' %}" />
-</head>
-<body>
-  <header>
-      <div class="logo">
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat Lobby</title>
+    <link rel="stylesheet" href="{% static 'css/global.css' %}" />
+    <style>
+      :root {
+        --uva-blue: #0057b8;
+        --uva-light: #eaf0f9;
+        --bg: #f8fafc;
+        --gray: #6b7280;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Inter", system-ui, sans-serif;
+        background-color: var(--bg);
+      }
+
+      main {
+        display: flex;
+        height: calc(100vh - 80px);
+      }
+
+      /* -------- Sidebar -------- */
+      .sidebar {
+        width: 280px;
+        background-color: var(--uva-light);
+        border-right: 1px solid #dbe2eb;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        overflow-y: auto;
+      }
+
+      .sidebar h3 {
+        font-size: 1rem;
+        text-transform: uppercase;
+        color: var(--uva-blue);
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+
+      .sidebar-section {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        padding: 1rem;
+      }
+
+      .sidebar-section ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .sidebar-section li {
+        margin: 0.4rem 0;
+      }
+
+      .sidebar-section a {
+        text-decoration: none;
+        color: #111827;
+        font-weight: 500;
+        display: block;
+        padding: 6px 8px;
+        border-radius: 6px;
+        transition: background 0.2s;
+      }
+
+      .sidebar-section a:hover {
+        background-color: var(--uva-light);
+      }
+
+      .sidebar button {
+        background-color: var(--uva-blue);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 0.4rem 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .sidebar button:hover {
+        background-color: #00418d;
+      }
+
+      /* -------- Chat main area -------- */
+      .chat-main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: var(--gray);
+        background: white;
+      }
+
+      .chat-main h2 {
+        font-size: 1.6rem;
+        color: #1f2937;
+      }
+
+      .chat-placeholder {
+        text-align: center;
+        max-width: 400px;
+      }
+
+      .chat-placeholder img {
+        width: 150px;
+        margin-bottom: 1rem;
+      }
+
+      @media (max-width: 768px) {
+        main {
+          flex-direction: column;
+        }
+
+        .sidebar {
+          width: 100%;
+          height: auto;
+          border-right: none;
+          border-bottom: 1px solid #dbe2eb;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div>
         <a href="{% url 'homepage' %}">
           <h1>UVAMarket</h1>
         </a>
@@ -19,60 +144,71 @@
           <button>Login / Sign Up</button>
         </a>
       {% else %}
-        <a href="{% url 'lobby' %}">
-          <button>Chat</button>
-        </a>
         <a href="{% url 'logout' %}">
           <button>Logout</button>
         </a>
       {% endif %}
     </header>
-  <h2>Welcome to the Lobby, {{ request.session.username }}</h2>
-  <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 15px;">
-  <h3>Your chat rooms:</h3>
-    <a href="{% url 'create_group_chat' %}" style="text-decoration: none;">
-      <button style="
-          padding: 8px 15px; 
-          background-color: #4CAF50; 
-          color: white; 
-          border: none; 
-          border-radius: 5px; 
-          cursor: pointer;
-          font-weight: bold;
-        ">
-        + Create Group Chat
-      </button>
-    </a>
-  </div>
-  <h3>Your chat rooms:</h3>
-  <ul>
-    {% for room in rooms %}
-      <li><a href="{% url 'room' room_name=room.name %}">{{ room.name }}</a></li>
-    {% empty %}
-      <p>You are not in any chats yet.</p>
-    {% endfor %}
-  </ul>
 
-  <h3>Start a private chat:</h3>
-  <ul>
-    {% for u in all_users %}
-      {% if u != user %}
-        <li>
-          {{ u.username }}
-          <form action="{% url 'private_chat' u.username %}" method="post" style="display:inline;">
-            {% csrf_token %}
-            <button type="submit">Message</button>
-          </form>
+    <main>
+      <!-- Sidebar -->
+      <aside>
+        <div>
+          <h3>Welcome, {{ user.username }}</h3>
+        </div>
 
-          {% if user.is_staff or user.is_superuser %}
-            <form action="{% url 'mod_menu' u.username %}" method="post" style="display:inline;">
-              {% csrf_token %}
-              <button type="submit" style="color: white; background-color: red;">Mod Action</button>
-            </form>
-          {% endif %}
-        </li>
-      {% endif %}
-    {% endfor %}
-  </ul>
-</body>
+        <div>
+          <div>
+            <h3>Group Chats</h3>
+            <a href="{% url 'create_group_chat' %}">
+              <button>+ New</button>
+            </a>
+          </div>
+          <ul>
+            {% for room in rooms %}
+              <li><a href="{% url 'room' room_name=room.name %}"># {{ room.name }}</a></li>
+            {% empty %}
+              <p>No chats yet.</p>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div>
+          <h3>Private Chats</h3>
+          <ul>
+            {% for u in all_users %}
+              {% if u != user %}
+                <li>
+                  <form action="{% url 'private_chat' u.username %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">
+                      💬 {{ u.username }}
+                    </button>
+                  </form>
+
+                  {% if user.is_staff or user.is_superuser %}
+                    <form action="{% url 'mod_menu' u.username %}" method="post">
+                      {% csrf_token %}
+                      <button type="submit">
+                        Mod
+                      </button>
+                    </form>
+                  {% endif %}
+                </li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Chat main -->
+      <section>
+        <div>
+          <img src="{% static 'images/chat_icon.png' %}" alt="Chat Icon">
+          <h2>Welcome to the Chat Lobby</h2>
+          <p>Select a chat room or start a new one from the sidebar.</p>
+        </div>
+      </section>
+    </main>
+  </body>
 </html>
