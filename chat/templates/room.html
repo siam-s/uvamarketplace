@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ room.name }}</title>
+  <link rel="stylesheet" href="{% static 'css/global.css' %}" />
+</head>
+<body>
+  <header>
+      <div class="logo">
+        <a href="{% url 'homepage' %}">
+          <h1>UVAMarket</h1>
+        </a>
+      </div>
+      {% if not user.is_authenticated %}
+        <a href="{% url 'google_direct_login' %}">
+          <button>Login / Sign Up</button>
+        </a>
+      {% else %}
+        <a href="{% url 'lobby' %}">
+          <button>Chat</button>
+        </a>
+        <a href="{% url 'logout' %}">
+          <button>Logout</button>
+        </a>
+      {% endif %}
+    </header>
+  <h2>Room: {{ room.name }}</h2>
+  <div id="chat-log"></div>
+  {% if is_muted == False %}
+    <input id="chat-message-input" type="text" size="100">
+    <input id="chat-message-submit" type="button" value="Send">
+  {% endif %}
+
+  <script>
+    const roomName = "{{ room.name }}";
+    const protocol = window.location.protocol === "https:" ? "wss://" : "ws://";
+    const chatSocket = new WebSocket(
+        protocol + window.location.host + '/ws/chat/' + roomName + '/'
+    );
+
+    chatSocket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        document.querySelector('#chat-log').innerHTML +=
+            `<p><b>${data.sender}:</b> ${data.message}</p>`;
+    };
+
+    document.querySelector('#chat-message-submit').onclick = function() {
+        const messageInput = document.querySelector('#chat-message-input');
+        chatSocket.send(JSON.stringify({'message': messageInput.value}));
+        messageInput.value = '';
+    };
+  </script>
+</body>
+</html>

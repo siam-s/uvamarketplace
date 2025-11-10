@@ -1,0 +1,11 @@
+marketplacesite
+|-- .python-version
+|-- __init__.py
+|-- asgi.py
+|-- generate-structure.ps1
+|-- manage.py
+|-- project-structure.txt
+|-- settings.py
+|-- storage.py
+|-- urls.py
+|-- wsgi.py
