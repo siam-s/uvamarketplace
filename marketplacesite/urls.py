@@ -29,6 +29,6 @@ urlpatterns = [
 #    path('verification/', include('verify_email.urls')), # email/computingID verification
     path('chat/', include("chat.urls")), # chat app
     path('mod/', include("moderation.urls")), # moderation app
-    
+    path('listings/', include("listings.urls")), # listings app
 
 ]

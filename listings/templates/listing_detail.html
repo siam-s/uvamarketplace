@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ listing.title }}</title>
+</head>
+<body>
+    <h1>{{ listing.title }}</h1>
+    <p><strong>Price:</strong> ${{ listing.price }}</p>
+    <p>{{ listing.description }}</p>
+
+    <a href="{% url 'listing_list' %}">Back to all listings</a>
+</body>
+</html>
