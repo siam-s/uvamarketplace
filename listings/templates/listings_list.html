@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>All Listings</title>
+</head>
+<body>
+    <h1>All Listings</h1>
+
+    <ul>
+        {% for listing in listings %}
+            <li>
+                <a href="{% url 'listing_detail' listing.pk %}">
+                    {{ listing.title }} - ${{ listing.price }}
+                </a>
+            </li>
+        {% empty %}
+            <li>No listings available.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
