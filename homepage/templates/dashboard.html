@@ -1,0 +1,174 @@
+<!-- AI Citation
+# Description: User login handler
+# Source: ChatGPT
+# AI Use: Generated with ChatGPT on 2025-11-14.
+#Prompt: "Help me with the styling for this page, it is colliding with the global.css"
+#Notes: Used it to get the design i wanted because i couldnt figure out parts of the css that would make the design work as intended.
+-- !-->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Marketplace</title>
+    <link rel="stylesheet" href="{% static 'css/global.css' %}">
+    
+    <style>
+    /* Remove default link styling */
+    a { text-decoration: none; color: inherit; }
+
+    /* Layout wrapper */
+    .dashboard-wrapper {
+        display: flex;
+        height: calc(100vh - 70px);
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+        width: 260px;
+        padding: 24px;
+        background: #f8fafc;
+        border-right: 1px solid #e5e7eb;
+        height: 100%;
+    }
+
+    .sidebar h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .sidebar input {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        margin-bottom: 20px;
+    }
+
+    /* MAIN CONTENT */
+    .main-content {
+        flex: 1;
+        padding: 32px 40px;
+        overflow-y: auto;
+    }
+
+    .main-content h1 {
+        font-size: 2rem;
+        margin: 0;
+    }
+
+    .sub {
+        color: #6b7280;
+        margin-top: 4px;
+    }
+
+    /* GRID */
+    .listings-grid {
+        margin-top: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 28px;
+    }
+
+    /* CARD */
+    .card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #e5e7eb;
+        transition: box-shadow 0.2s;
+    }
+
+    .card:hover {
+        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+
+    .card img {
+        width: 100%;
+        height: 210px;
+        object-fit: cover;
+    }
+
+    .card-body {
+        padding: 16px;
+    }
+
+    .card-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .card-price {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: #2563eb;
+        margin-top: 6px;
+    }
+
+    .card-seller {
+        margin-top: 6px;
+        color: #6b7280;
+    }
+
+    .tag {
+        display: inline-block;
+        padding: 4px 12px;
+        background: #1f2937;
+        color: white;
+        font-size: .75rem;
+        border-radius: 20px;
+        margin-top: 10px;
+    }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="{% url 'homepage' %}">
+        <h1>UVAMarket</h1>
+      </a>
+        <a href="{% url 'profile_by_username' user.username %}">
+            <button>Profile</button>
+        </a>
+</header>
+
+<div class="dashboard-wrapper">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h3>Search</h3>
+        <input type="text" placeholder="Search items…">
+
+        <h3>Price Range</h3>
+        <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+            <span>$0</span><span>$200</span>
+        </div>
+        <input type="range" min="0" max="200" value="200">
+    </div>
+
+    <!-- MAIN -->
+    <div class="main-content">
+        <h1>Marketplace</h1>
+        <p class="sub">1 item available</p>
+
+        <div class="listings-grid">
+
+            <!-- HARD-CODED SAMPLE -->
+            <a href="#" class="card">
+                <img src="{% static 'images/guitar.jpg' %}">
+                <div class="card-body">
+                    <div class="card-title">Sample Item</div>
+                    <div class="card-price">$45</div>
+                    <div class="card-seller">{{ user.username }}</div>
+                    <div class="tag">Books</div>
+                </div>
+            </a>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
