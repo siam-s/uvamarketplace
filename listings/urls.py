@@ -1,7 +1,8 @@
 from django.urls import path
 from . import views
+from .views import ListingCreateView
 
 urlpatterns = [
     path('', views.ListingListView.as_view(), name='listing_list'),
-    path('<int:pk>/', views.ListingDetailView.as_view(), name='listing_detail'),
+    path('create/', ListingCreateView.as_view(), name='listing_create'),
 ]
