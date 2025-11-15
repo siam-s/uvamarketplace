@@ -1,14 +1,31 @@
 from django.shortcuts import render, get_object_or_404
 from django.views import View
 from .models import Listing
+from .forms import ListingForm
+from django.urls import reverse_lazy
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views.generic import CreateView
 
 class ListingListView(View):
-    def get(self, request):
-        listings = Listing.objects.all().order_by('-created_at')
-        return render(request, 'listings/listing_list.html', {'listings': listings})
+    model = Listing
+    context_object_name = 'listings'
+    template_name = 'listings/listings_list.html'
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        query = self.request.GET.get('q')
+        if query:
+            queryset = queryset.filter(title__icontains=query).distinct()
+        return queryset
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['search_query'] = self.request.GET.get('q', '')
+        return context
+class ListingCreateView(LoginRequiredMixin, CreateView):
+    model = Listing
+    form_class = ListingForm
+    template_name = 'marketplace/listing_create.html' 
+    success_url = reverse_lazy('listing_list') 
 
-
-class ListingDetailView(View):
-    def get(self, request, pk):
-        listing = get_object_or_404(Listing, pk=pk)
-        return render(request, 'listings/listing_detail.html', {'listing': listing})
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        return super().form_valid(form)
