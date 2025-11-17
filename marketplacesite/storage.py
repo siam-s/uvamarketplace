@@ -6,5 +6,5 @@ class StaticStorage(S3Boto3Storage):
     querystring_auth = False
 
 class MediaStorage(S3Boto3Storage):
-    location = settings.MEDIAFILES_LOCATION
+    location = settings.MEDIAFILES_LOCATION 
     querystring_auth = False
