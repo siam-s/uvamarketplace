@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<h1>Marketplace Listings</h1>
+
+<form method="GET" action="" class="search-form">
+    <input 
+        type="text" 
+        name="q" 
+        placeholder="Search by listing name..." 
+        value="{{ search_query }}" 
+    >
+    <button type="submit">Search</button>
+</form>
+<a href="{% url 'listing_create' %}">
+    <button>+ Create a New Listing</button>
+</a>
+<hr>
+
+{% if listings %}
+    {% for listing in listings %}
+        <div class="listing-item">
+            <h2><a href="{% url 'listing_detail' pk=listing.pk %}">{{ listing.title }}</a></h2>
+            <p>Price: ${{ listing.price }}</p>
+            <p>{{ listing.description|truncatechars:100 }}</p>
+        </div>
+    {% endfor %}
+{% else %}
+    <p>No listings found.</p>
+{% endif %}
+</html>

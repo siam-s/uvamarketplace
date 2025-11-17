@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     'channels',
     'chat',
     'moderation',
+    'listings',
     
 ]
 
