@@ -43,6 +43,7 @@ ACCOUNT_LOGOUT_REDIRECT_URL = '/'
 # Optional: Set default login URL
 LOGIN_URL = '/auth/login/'
 
+redis_url = os.environ.get("REDIS_URL", "redis://127.0.0.1:6379")
 
 # Application definition
 
@@ -66,8 +67,9 @@ INSTALLED_APPS = [
     'channels',
     'chat',
     'moderation',
-    'listings',
-    
+    'verification',
+    'listings',  
+    'storages', 
 ]
 
 MIDDLEWARE = [
@@ -105,11 +107,18 @@ TEMPLATES = [
 WSGI_APPLICATION = 'marketplacesite.wsgi.application'
 ASGI_APPLICATION = 'marketplacesite.asgi.application'
 
-redis_url = os.environ.get("REDIS_URL", "redis://localhost:6379")
+use_ssl = redis_url.startswith("rediss://")
+
+cache_options = {"ssl_cert_reqs": None} if use_ssl else {}
+channel_options = {"ssl_cert_reqs": None} if use_ssl else {}
 
 CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.dummy.DummyCache',
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": os.environ.get('REDIS_URL'),
+        "OPTIONS": {
+                "ssl_cert_reqs": None
+        }
     }
 }
 
