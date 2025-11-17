@@ -33,6 +33,23 @@
         <p>You are a regular user.</p>
       {% endif %}
     </section>
+    <section>
+      <h3>Details:</h3>
+      <ul>
+        <li>Email: {{ user.email }}</li>
+        <li>First Name: {{ user.first_name }}</li>
+        <li>Last Name: {{ user.last_name }}</li>
+      </ul>
+    </section>
+    <section>
+      <h3>Computing ID:</h3>
+      {% if user.profile.is_computing_id_verified %}
+        <p>Computing ID: ({{ user.profile.computing_id }})</p>
+      {% else %}
+        <p>Your computing ID has not been verified.</p>
+        <a href="{% url 'get_computing_id' %}">Verify Now</a>
+      {% endif %}
+    </section>
     <footer>
       © 2025 UVAMarket. Built for the University of Virginia community.
     </footer>
