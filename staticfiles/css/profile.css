@@ -1,0 +1,162 @@
+:root {
+        --blue: #0057b8;
+        --bg: #f4f6fa;
+        --white: #ffffff;
+        --gray: #6b7280;
+        --border: #e5e7eb;
+        --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+        font-family: "Inter", system-ui, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background-color: var(--bg);
+        color: #111827;
+      }
+
+      /* ---------- NAVBAR ---------- */
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--white);
+        padding: 1rem 3rem;
+        box-shadow: var(--shadow);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      header h1 {
+        color: var(--blue);
+        margin: 0;
+        font-weight: 700;
+      }
+
+      header button {
+        background: var(--blue);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 0.6rem 1.4rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      header button:hover {
+        background: #004493;
+      }
+
+      /* ---------- PROFILE ---------- */
+      .profile-container {
+        max-width: 1000px;
+        margin: 3rem auto;
+        background: var(--white);
+        border-radius: 16px;
+        padding: 3rem;
+        box-shadow: var(--shadow);
+      }
+
+      .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+      }
+
+      .profile-header img {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid var(--blue);
+      }
+
+      .profile-info h2 {
+        margin: 0;
+        font-size: 1.8rem;
+        font-weight: 700;
+      }
+
+      .profile-info p {
+        color: var(--gray);
+        margin-top: 0.2rem;
+      }
+
+      /* ---------- LISTINGS ---------- */
+      .listings {
+        margin-top: 3rem;
+      }
+
+      .listings h3 {
+        font-size: 1.4rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 2px solid var(--blue);
+        display: inline-block;
+        padding-bottom: 0.3rem;
+      }
+
+      .listing-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1.5rem;
+      }
+
+      .listing-card {
+        background: var(--white);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: transform 0.2s;
+      }
+
+      .listing-card:hover {
+        transform: translateY(-3px);
+      }
+
+      .listing-card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+      }
+
+      .listing-content {
+        padding: 1rem;
+      }
+
+      .listing-content h4 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+      }
+
+      .listing-content p {
+        margin: 0.4rem 0 0.8rem;
+        color: var(--gray);
+        font-size: 0.95rem;
+      }
+
+      .edit-btn {
+        display: inline-block;
+        background: var(--blue);
+        color: white;
+        padding: 0.4rem 1rem;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.9rem;
+        transition: background 0.2s;
+      }
+
+      .edit-btn:hover {
+        background: #004493;
+      }
+
+      footer {
+        text-align: center;
+        padding: 2rem;
+        font-size: 0.9rem;
+        color: var(--gray);
+        margin-top: 4rem;
+      }

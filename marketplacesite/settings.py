@@ -29,7 +29,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ['uva-marketplace-a230050dc51c.herokuapp.com', 'localhost', '127.0.0.1']
 
@@ -43,6 +43,7 @@ ACCOUNT_LOGOUT_REDIRECT_URL = '/'
 # Optional: Set default login URL
 LOGIN_URL = '/auth/login/'
 
+redis_url = os.environ.get("REDIS_URL", "redis://127.0.0.1:6379")
 
 # Application definition
 
@@ -67,8 +68,9 @@ INSTALLED_APPS = [
     'channels',
     'chat',
     'moderation',
-    'listings',
-    
+    'verification',
+    'listings',  
+    'storages', 
 ]
 
 MIDDLEWARE = [
@@ -109,8 +111,12 @@ ASGI_APPLICATION = 'marketplacesite.asgi.application'
 redis_url = os.environ.get("REDIS_URL")
 
 CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.dummy.DummyCache',
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": os.environ.get('REDIS_URL'),
+        "OPTIONS": {
+                "ssl_cert_reqs": None
+        }
     }
 }
 
@@ -226,9 +232,6 @@ AWS_QUERYSTRING_AUTH = False
 AWS_S3_CUSTOM_DOMAIN = f"{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com"
 DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
 
-MEDIAFILES_LOCATION = "media"
-MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/{MEDIAFILES_LOCATION}/"
-
 STORAGES = {
     "default": {"BACKEND": "marketplacesite.storage.MediaStorage"},
     "staticfiles": {"BACKEND": "marketplacesite.storage.StaticStorage"},
@@ -261,3 +264,5 @@ if DEBUG:
 else:
     STATICFILES_LOCATION = "static"
     STATIC_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/{STATICFILES_LOCATION}/"
+    MEDIAFILES_LOCATION = "images"
+    MEDIA_URL = f"{STATIC_URL}/{MEDIAFILES_LOCATION}/"
