@@ -7,6 +7,7 @@ class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE) 
     computing_id = models.CharField(max_length=10, null=True)
     is_verified_uva = models.BooleanField(default=False)
+    bio = models.TextField(max_length=500, blank=True, default='') 
 
     def __str__(self):
         return f'{self.user.username} Profile' 
