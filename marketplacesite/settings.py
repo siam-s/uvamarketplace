@@ -229,9 +229,6 @@ AWS_QUERYSTRING_AUTH = False
 AWS_S3_CUSTOM_DOMAIN = f"{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com"
 DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
 
-MEDIAFILES_LOCATION = "media"
-MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/{MEDIAFILES_LOCATION}/"
-
 STORAGES = {
     "default": {"BACKEND": "marketplacesite.storage.MediaStorage"},
     "staticfiles": {"BACKEND": "marketplacesite.storage.StaticStorage"},
@@ -264,3 +261,5 @@ if DEBUG:
 else:
     STATICFILES_LOCATION = "static"
     STATIC_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/{STATICFILES_LOCATION}/"
+    MEDIAFILES_LOCATION = "images"
+    MEDIA_URL = f"{STATIC_URL}/{MEDIAFILES_LOCATION}/"
