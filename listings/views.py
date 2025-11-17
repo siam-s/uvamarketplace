@@ -3,29 +3,29 @@ from django.views import View
 from .models import Listing
 from .forms import ListingForm
 from django.urls import reverse_lazy
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import CreateView
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect
 
-class ListingListView(View):
-    model = Listing
-    context_object_name = 'listings'
-    template_name = 'listings/listings_list.html'
-    def get_queryset(self):
-        queryset = super().get_queryset()
-        query = self.request.GET.get('q')
-        if query:
-            queryset = queryset.filter(title__icontains=query).distinct()
-        return queryset
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['search_query'] = self.request.GET.get('q', '')
-        return context
-class ListingCreateView(LoginRequiredMixin, CreateView):
-    model = Listing
-    form_class = ListingForm
-    template_name = 'marketplace/listing_create.html' 
-    success_url = reverse_lazy('listing_list') 
+@login_required
+def create_listing(request):
+    if request.method == 'POST':
+        form = ListingForm(request.POST, request.FILES) 
+        if form.is_valid():
+            new_listing = form.save(commit=False)
+            new_listing.seller = request.user
+            new_listing.save()
+            
+            return redirect('marketplace_dashboard') 
+    else:
+        form = ListingForm()
+        
+    return render(request, 'listing_create.html', {'form': form})
 
-    def form_valid(self, form):
-        form.instance.user = self.request.user
-        return super().form_valid(form)
+def listing_detail(request, pk):
+    listing = get_object_or_404(Listing, pk=pk)
+    
+    context = {
+        'listing': listing,
+    }
+    
+    return render(request, 'listing_detail.html', context)
