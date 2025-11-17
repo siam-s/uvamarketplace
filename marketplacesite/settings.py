@@ -33,6 +33,16 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['uva-marketplace-a230050dc51c.herokuapp.com', 'localhost', '127.0.0.1']
 
+# Social account settings
+SOCIALACCOUNT_LOGIN_ON_GET = True
+
+# Redirect after login
+LOGIN_REDIRECT_URL = '/'  # or 'homepage' if that's your URL name
+ACCOUNT_LOGOUT_REDIRECT_URL = '/'
+
+# Optional: Set default login URL
+LOGIN_URL = '/auth/login/'
+
 
 # Application definition
 
@@ -97,12 +107,8 @@ ASGI_APPLICATION = 'marketplacesite.asgi.application'
 redis_url = os.environ.get("REDIS_URL", "redis://localhost:6379")
 
 CACHES = {
-    "default": {
-        "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": os.environ.get('REDIS_URL'),
-        "OPTIONS": {
-                "ssl_cert_reqs": None
-        }
+    'default': {
+        'BACKEND': 'django.core.cache.backends.dummy.DummyCache',
     }
 }
 

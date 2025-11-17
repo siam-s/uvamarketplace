@@ -1,7 +1,76 @@
 from django.contrib.auth.models import User
 from django.views.generic.detail import DetailView
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
+from profilepage.models import Profile
 
 class UserProfileView(DetailView):
     model = User
     slug_field = "username"
     template_name = "profilepage.html"
+    context_object_name = "profile_user"
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['is_own_profile'] = self.request.user == self.object
+        return context
+
+@login_required
+def edit_profile(request):
+    user = request.user
+    
+    # Get or create the user's profile
+    profile, created = Profile.objects.get_or_create(user=user)
+    
+    if request.method == 'POST':
+        # Get form data
+        username = request.POST.get('username', '').strip()
+        email = request.POST.get('email', '').strip()
+        bio = request.POST.get('bio', '').strip()
+        current_password = request.POST.get('current_password', '')
+        new_password = request.POST.get('new_password', '')
+        confirm_password = request.POST.get('confirm_password', '')
+        
+        # Validate and update basic info
+        try:
+            # Check if username is taken by another user
+            if username != user.username and User.objects.filter(username=username).exists():
+                messages.error(request, 'Username already taken.')
+                return render(request, 'editprofile.html', {'profile': profile})
+            
+            user.username = username
+            user.email = email
+            
+            # Update profile with bio
+            profile.bio = bio
+            profile.save()
+            
+            # Handle password change (only if all password fields are filled)
+            if current_password and new_password and confirm_password:
+                if not user.check_password(current_password):
+                    messages.error(request, 'Current password is incorrect.')
+                    return render(request, 'editprofile.html', {'profile': profile})
+                
+                if new_password != confirm_password:
+                    messages.error(request, 'New passwords do not match.')
+                    return render(request, 'editprofile.html', {'profile': profile})
+                
+                if len(new_password) < 8:
+                    messages.error(request, 'Password must be at least 8 characters.')
+                    return render(request, 'editprofile.html', {'profile': profile})
+                
+                user.set_password(new_password)
+                update_session_auth_hash(request, user)  # Keep user logged in after password change
+            
+            user.save()
+            messages.success(request, 'Profile updated successfully!')
+            return redirect('profile_by_username', slug=user.username)
+            
+        except Exception as e:
+            messages.error(request, f'Error updating profile: {str(e)}')
+            return render(request, 'editprofile.html', {'profile': profile})
+    
+    # Pass profile to template for GET requests
+    return render(request, 'editprofile.html', {'profile': profile})

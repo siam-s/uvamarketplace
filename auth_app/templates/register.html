@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register | UVAMarket</title>
+    <link rel="stylesheet" href="{% static 'css/login.css' %}" />
+  </head>
+  <body>
+    <div class="page">
+      <!-- Left Side -->
+      <div class="left">
+        <div class="left-overlay">
+          <div class="text-block">
+            <h1>Join the UVA Community</h1>
+            <p>Create an account to buy, sell, and trade with fellow Hoos.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Side -->
+      <div class="right">
+        <div class="form-box">
+          <h2>Create Account</h2>
+          <p class="subtitle">Join <span><a href="{% url 'homepage' %}">UVAMarket</a></span> today</p>
+
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+
+          <form method="post" action="{% url 'register' %}">
+            {% csrf_token %}
+            
+            <div class="input-field">
+              <label>Email *</label>
+              <input type="email" name="email" placeholder="you@virginia.edu" required value="{{ request.POST.email|default:'' }}" />
+              <small>Use your UVA email address</small>
+            </div>
+
+            <div class="input-field">
+              <label>Username (Optional)</label>
+              <input type="text" name="username" placeholder="Choose a username" value="{{ request.POST.username|default:'' }}" />
+              <small>If not provided, we'll use your email as your display name</small>
+            </div>
+
+            <div class="input-field">
+              <label>Password *</label>
+              <input type="password" name="password1" placeholder="••••••••" required />
+              <small>Must be at least 8 characters</small>
+            </div>
+
+            <div class="input-field">
+              <label>Confirm Password *</label>
+              <input type="password" name="password2" placeholder="••••••••" required />
+            </div>
+
+            <button type="submit" class="login-btn">Create Account</button>
+          </form>
+
+          <div class="divider"><span>or</span></div>
+
+          <a href="{% url 'google_direct_login' %}" class="google-btn">
+            <img src="{% static 'images/google_icon.png' %}" alt="Google logo" />
+            Sign up with Google
+          </a>
+
+          <p class="signup">Already have an account? <a href="{% url 'auth_login' %}">Login</a></p>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      .alert {
+        padding: 12px;
+        margin-bottom: 15px;
+        border-radius: 4px;
+        font-size: 14px;
+      }
+      
+      .alert-error {
+        background-color: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fca5a5;
+      }
+      
+      .alert-success {
+        background-color: #d1fae5;
+        color: #065f46;
+        border: 1px solid #6ee7b7;
+      }
+
+      small {
+        display: block;
+        margin-top: 4px;
+        font-size: 12px;
+        color: #6b7280;
+      }
+
+      .input-field {
+        margin-bottom: 20px;
+      }
+    </style>
+  </body>
+</html>

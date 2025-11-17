@@ -29,25 +29,21 @@
     </header>
 
     <section class="hero">
-      <div class="hero-content">
-        <h2>BUY & SELL WITH</h2>
-        <h3>UVA STUDENTS</h3>
-        <p>
-          The trusted marketplace exclusively for the University of Virginia
-          community. List items, connect with students, and trade locally on
-          Grounds.
-        </p>
-        {% if not user.is_authenticated %}
-        <a href="{% url 'google_direct_login' %}">
-          <button>Login / Sign Up</button>
-        </a>
-        {% else %}
-        <a href="{% url 'profile_by_username' user.username %}">
-          <button>View Profile</button>
-        </a>
-      {% endif %}
-      </div>
-    </section>
+  <div class="hero-content">
+    <h2>BUY & SELL WITH</h2>
+    <h3>UVA STUDENTS</h3>
+    <p>
+      The trusted marketplace exclusively for the University of Virginia
+      community. List items, connect with students, and trade locally on
+      Grounds.
+    </p>
+    {% if user.is_authenticated %}
+    <a href="{% url 'profile_by_username' user.username %}">
+      <button>View Profile</button>
+    </a>
+    {% endif %}
+  </div>
+</section>
 
     <section>
       <h2>Everything You Need</h2>
