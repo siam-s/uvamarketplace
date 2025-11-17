@@ -107,7 +107,9 @@
             <p><strong>Seller:</strong> {{ listing.seller.username }}</p>
             <p class="text-sm">Posted on: {{ listing.created_at|date:"M d, Y" }}</p>
             
-            <button class="btn btn-primary btn-lg mt-3">Contact Seller</button>
+            <a href="{% url 'private_chat' username=listing.seller.username %}" class="btn btn-primary btn-lg mt-3">
+                Contact {{ listing.seller.username }} Privately
+            </a>
             
         </div>
     </div>
