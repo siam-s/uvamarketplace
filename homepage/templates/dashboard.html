@@ -149,25 +149,30 @@
 
     <!-- MAIN -->
     <div class="main-content">
+        <a href="{% url 'listing_create' %}" class="btn btn-success" style="float: right;">
+            + Create New Listing
+        </a>
         <h1>Marketplace</h1>
-        <p class="sub">1 item available</p>
+        <p class="sub">
+            {{ listings|length }} item{{ listings|length|pluralize }} available
+        </p>
 
         <div class="listings-grid">
-
-            <!-- HARD-CODED SAMPLE -->
-            <a href="#" class="card">
-                <img src="{% static 'images/guitar.jpg' %}">
+            {% for listing in listings %}
+            <a href="{% url 'listing_detail' listing.id %}" class="card">
+                <img src="{{ listing.image.url }}">
                 <div class="card-body">
-                    <div class="card-title">Sample Item</div>
-                    <div class="card-price">$45</div>
-                    <div class="card-seller">{{ user.username }}</div>
-                    <div class="tag">Books</div>
+                    <div class="card-title">{{ listing.title }}</div>
+                    <div class="card-price">${{ listing.price|floatformat:2 }}</div>
+                    <div class="card-seller">{{ listing.seller.username }}</div>
+                    <div class="tag">{{ listing.category.name }}</div> 
                 </div>
             </a>
-
+            {% empty %}
+                <p>No listings match your current criteria.</p>
+            {% endfor %}
         </div>
     </div>
-
 </div>
 
 </body>

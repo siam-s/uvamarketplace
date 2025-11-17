@@ -1,9 +1,112 @@
-<h1>Create New Listing</h1>
+{% load static %}
 
-<form method="POST">
-    {% csrf_token %} {{ form.as_p }} 
+{% block title %}Create New Listing{% endblock %}
 
-    <button type="submit">Publish Listing</button>
-</form>
+{% block extra_css %}
+<style>
+    a { text-decoration: none; color: inherit; }
 
-<p><a href="{% url 'listing_list' %}">Cancel and return to listings</a></p>
+    .main-content {
+        /* Adjust flex properties to remove sidebar space */
+        width: 100%;
+        max-width: 800px; /* Constrain width for better form readability */
+        margin: 0 auto;  /* Center the content */
+        padding: 32px 40px;
+    }
+
+    .main-content h1 {
+        font-size: 2rem;
+        margin-bottom: 20px;
+    }
+
+    /* Form Specific Styling (using dashboard styles for inputs) */
+    .form-container {
+        padding: 30px;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+    }
+
+    /* Styling for Django's auto-generated form fields (p tags) */
+    .form-container p {
+        margin-bottom: 20px;
+    }
+
+    /* Styling for all form controls (input, textarea, select) */
+    .form-container input[type="text"],
+    .form-container input[type="number"],
+    .form-container textarea,
+    .form-container select {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        margin-top: 5px; /* Space between label and input */
+        box-sizing: border-box; /* Include padding in width calculation */
+    }
+
+    /* Better styling for the file input */
+    .form-container input[type="file"] {
+        border: none;
+        padding: 0;
+        margin-top: 10px;
+    }
+
+    /* Styling for button (using a generic class since you didn't provide one) */
+    .btn-primary {
+        display: inline-block;
+        padding: 10px 20px;
+        background-color: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: background-color 0.2s;
+    }
+
+    .btn-primary:hover {
+        background-color: #1d4ed8;
+    }
+
+    .btn-secondary {
+        display: inline-block;
+        padding: 10px 20px;
+        background-color: #6b7280;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        margin-left: 10px;
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="main-content">
+    <h1>Create a New Listing</h1>
+    
+    <div class="form-container">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %} 
+            
+            {% for field in form %}
+                <p>
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.errors %}
+                        <small class="text-danger" style="color: red;">{{ field.errors }}</small>
+                    {% endif %}
+                </p>
+            {% endfor %}
+
+            <button type="submit" class="btn-primary">Post Listing</button>
+            <a href="{% url 'marketplace_dashboard' %}" class="btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
