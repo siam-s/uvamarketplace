@@ -47,6 +47,7 @@ LOGIN_URL = '/auth/login/'
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -105,7 +106,7 @@ TEMPLATES = [
 WSGI_APPLICATION = 'marketplacesite.wsgi.application'
 ASGI_APPLICATION = 'marketplacesite.asgi.application'
 
-redis_url = os.environ.get("REDIS_URL", "redis://localhost:6379")
+redis_url = os.environ.get("REDIS_URL")
 
 CACHES = {
     'default': {
@@ -113,17 +114,22 @@ CACHES = {
     }
 }
 
-CHANNEL_LAYERS = {
-    "default": {
-        "BACKEND": "channels_redis.core.RedisChannelLayer",
-        "CONFIG": {
-            "hosts": [{
-                "address": redis_url,
-                "ssl_cert_reqs": None,  # disables cert verification, Heroku self-signed
-            }],
+if redis_url:
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels_redis.core.RedisChannelLayer",
+            "CONFIG": {
+                "hosts": [redis_url],  
+            },
         },
-    },
-}
+    }
+else:
+    # Local development - no Redis needed
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels.layers.InMemoryChannelLayer"
+        }
+    }
 
 
 # Database
