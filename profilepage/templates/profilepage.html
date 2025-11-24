@@ -179,19 +179,26 @@
       </div>
       
       <section class="listings">
-        <h3>Your Listings</h3>
+        <h3>{{ profile_user.username }}'s Listings</h3>
+
         <div class="listing-grid">
-          {% for item in listings %}
+          {% for listing in user_listings %}
             <div class="listing-card">
-              <img src="{{ item.image.url|default:'/static/images/guitar.jpg' }}" alt="{{ item.title }}" />
+              <a href="{% url 'listing_detail' pk=listing.pk %}">
+                <img src="{{ listing.image.url|default:'/static/images/default_listing.jpg' }}" alt="{{ listing.title }}" />
+              </a>
               <div class="listing-content">
-                <h4>{{ item.title }}</h4>
-                <p>${{ item.price }}</p>
-                <a href="{% url 'edit_listing' item.id %}" class="edit-btn">Edit</a>
+                <h4>
+                  <a href="{% url 'listing_detail' pk=listing.pk %}" style="text-decoration:none; color:inherit;">{{ listing.title }}</a>
+                </h4>
+                <p><strong>${{ listing.price }}</strong></p>
+                
               </div>
             </div>
           {% empty %}
-            <p style="color: var(--gray);">You haven't listed anything yet.</p>
+            <p style="color: var(--gray);">
+              {{ profile_user.username }} hasn't posted any listings yet.
+            </p>
           {% endfor %}
         </div>
       </section>

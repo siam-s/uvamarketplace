@@ -14,7 +14,10 @@ class UserProfileView(DetailView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['is_own_profile'] = self.request.user == self.object
+        profile_user = self.object
+        user_listings = profile_user.listings.all().order_by('-created_at')
+        context['user_listings'] = user_listings
+        context['is_own_profile'] = self.request.user == profile_user
         return context
 
 @login_required
