@@ -120,6 +120,16 @@
         border-radius: 20px;
         margin-top: 10px;
     }
+
+    .sidebar-link {
+        display: block;
+        margin-top: 16px;
+        color: #2563eb;
+        font-weight: 500;
+    }
+    .sidebar-link:hover {
+        text-decoration: underline;
+    }
     </style>
 </head>
 <body>
@@ -140,6 +150,8 @@
     <div class="sidebar">
         <h3>Search</h3>
         <input type="text" placeholder="Search items…">
+
+        <a href="{% url 'lobby' %}" class="sidebar-link">Messages</a>
     </div>
 
     <!-- MAIN -->
