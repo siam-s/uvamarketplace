@@ -1,6 +1,6 @@
 {% load static %}
 
-{% block title %}Create New Listing{% endblock %}
+{% block title %}{% if object %}Update Listing{% else %}Create A New Listing{% endif %}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -88,7 +88,7 @@
 
 {% block content %}
 <div class="main-content">
-    <h1>Create a New Listing</h1>
+    <h1>{% if object %}Update Listing{% else %}Create A New Listing{% endif %}</h1>
     
     <div class="form-container">
         <form method="post" enctype="multipart/form-data">
@@ -104,7 +104,8 @@
                 </p>
             {% endfor %}
 
-            <button type="submit" class="btn-primary">Post Listing</button>
+            <button type="submit" class="btn-primary">
+                {% if object %}Update Listing{% else %}Post Listing{% endif %}</button>
             <a href="{% url 'marketplace_dashboard' %}" class="btn-secondary">Cancel</a>
         </form>
     </div>
