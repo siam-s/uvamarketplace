@@ -34,7 +34,7 @@ header button {
   font-weight: 600;
 }
 .hero {
-  background-image: url("/static/images/uvahome.jpg");
+  background-image: url(https://uvamarketplace-s3-bucket.s3.amazonaws.com/static/images/uvahome.jpg);
   background-size: cover;
   background-position: center;
   color: white;
@@ -139,4 +139,4 @@ footer {
   border-top: 1px solid #e5e7eb;
   color: #6b7280;
   font-size: 0.875rem;
-} 
+}

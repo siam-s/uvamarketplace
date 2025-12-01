@@ -29,7 +29,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ['uva-marketplace-a230050dc51c.herokuapp.com', 'localhost', '127.0.0.1']
 
@@ -108,7 +108,10 @@ TEMPLATES = [
 WSGI_APPLICATION = 'marketplacesite.wsgi.application'
 ASGI_APPLICATION = 'marketplacesite.asgi.application'
 
-redis_url = os.environ.get("REDIS_URL")
+use_ssl = redis_url.startswith("rediss://")
+
+cache_options = {"ssl_cert_reqs": None} if use_ssl else {}
+channel_options = {"ssl_cert_reqs": None} if use_ssl else {}
 
 CACHES = {
     "default": {
@@ -120,22 +123,17 @@ CACHES = {
     }
 }
 
-if redis_url:
-    CHANNEL_LAYERS = {
-        "default": {
-            "BACKEND": "channels_redis.core.RedisChannelLayer",
-            "CONFIG": {
-                "hosts": [redis_url],  
-            },
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [{
+                "address": redis_url,
+                "ssl_cert_reqs": None,  # disables cert verification, Heroku self-signed
+            }],
         },
-    }
-else:
-    # Local development - no Redis needed
-    CHANNEL_LAYERS = {
-        "default": {
-            "BACKEND": "channels.layers.InMemoryChannelLayer"
-        }
-    }
+    },
+}
 
 
 # Database
@@ -211,9 +209,15 @@ SOCIALACCOUNT_PROVIDERS = {
 
 CSRF_TRUSTED_ORIGINS = [
     "https://uva-marketplace-a230050dc51c.herokuapp.com",
+    'https://*.herokuapp.com',
 ]
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SAMESITE = 'Lax'
 
 SITE_ID = 35
 
@@ -264,5 +268,5 @@ if DEBUG:
 else:
     STATICFILES_LOCATION = "static"
     STATIC_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/{STATICFILES_LOCATION}/"
-    MEDIAFILES_LOCATION = "images"
-    MEDIA_URL = f"{STATIC_URL}/{MEDIAFILES_LOCATION}/"
+    MEDIAFILES_LOCATION = "media"
+    MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/{MEDIAFILES_LOCATION}/"

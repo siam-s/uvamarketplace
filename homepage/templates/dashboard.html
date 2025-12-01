@@ -141,7 +141,6 @@
         <a href="{% url 'profile_by_username' user.username %}">
             <button>Profile</button>
         </a>
-
 </header>
 
 <div class="dashboard-wrapper">
@@ -151,6 +150,11 @@
         <h3>Search</h3>
         <input type="text" placeholder="Search items…">
 
+        <h3>Price Range</h3>
+        <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+            <span>$0</span><span>$200</span>
+        </div>
+        <input type="range" min="0" max="200" value="200">
         <a href="{% url 'lobby' %}" class="sidebar-link">Messages</a>
     </div>
 
@@ -166,15 +170,19 @@
 
         <div class="listings-grid">
             {% for listing in listings %}
-            <a href="{% url 'listing_detail' listing.id %}" class="card">
-                <img src="{{ listing.image.url }}">
-                <div class="card-body">
-                    <div class="card-title">{{ listing.title }}</div>
-                    <div class="card-price">${{ listing.price|floatformat:2 }}</div>
-                    <div class="card-seller">{{ listing.seller.username }}</div>
-                    <div class="tag">{{ listing.category.name }}</div> 
-                </div>
-            </a>
+                <a href="{% url 'listing_detail' listing.id %}" class="card">
+                    {% if listing.media.all %}
+                        <img src="{{ listing.media.all.0.file.url }}" alt="{{ listing.title }}">
+                    {% else %}
+                        <img src="{% static 'images/placeholder_listing.jpg' %}" alt="{{ listing.title }}">
+                    {% endif %}
+                    <div class="card-body">
+                        <div class="card-title">{{ listing.title }}</div>
+                        <div class="card-price">${{ listing.price|floatformat:2 }}</div>
+                        <div class="card-seller">{{ listing.seller.username }}</div>
+                        <div class="tag">{{ listing.category.name }}</div> 
+                    </div>
+                </a>
             {% empty %}
                 <p>No listings match your current criteria.</p>
             {% endfor %}

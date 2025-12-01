@@ -243,6 +243,17 @@
         protocol + window.location.host + '/ws/chat/' + roomName + '/'
     );
 
+    chatSocket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        document.querySelector('#chat-log').innerHTML +=
+            `<p><b>${data.sender}:</b> ${data.message}</p>`;
+    };
+
+    document.querySelector('#chat-message-submit').onclick = function() {
+        const messageInput = document.querySelector('#chat-message-input');
+        chatSocket.send(JSON.stringify({'message': messageInput.value}));
+        messageInput.value = '';
+    };
     const chatLog = document.querySelector('#chat-log');
 
     chatSocket.onopen = function(e) {
@@ -298,4 +309,5 @@
         chatLog.scrollTop = chatLog.scrollHeight;
     });
   </script>
-</body></html>
+</body>
+</html>

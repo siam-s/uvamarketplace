@@ -229,11 +229,52 @@
         transition: background 0.2s;
       }
 
-      .mod-btn:hover {
-        background: #dc2626;
+      .sidebar button:hover {
+        background-color: #00418d;
+      }
+
+      /* -------- Chat main area -------- */
+      .chat-main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: var(--gray);
+        background: white;
+      }
+
+      .chat-main h2 {
+        font-size: 1.6rem;
+        color: #1f2937;
+      }
+
+      .chat-placeholder {
+        text-align: center;
+        max-width: 400px;
+      }
+
+      .chat-placeholder img {
+        width: 150px;
+        margin-bottom: 1rem;
       }
 
       @media (max-width: 768px) {
+        main {
+          flex-direction: column;
+        }
+
+        .sidebar {
+          width: 100%;
+          height: auto;
+          border-right: none;
+          border-bottom: 1px solid #dbe2eb;
+        }
+
+        .mod-btn:hover {
+          background: #dc2626;
+        }
+
         .chat-grid {
           grid-template-columns: 1fr;
         }
