@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{ room.name }}</title>
+  <title>{{ display_title }}</title>
   <link rel="stylesheet" href="{% static 'css/global.css' %}" />
   <style>
     body {
@@ -214,7 +214,7 @@
 
   <div class="chat-container">
     <div class="chat-header">
-      <h2>{{ room.name }}</h2>
+      <h2>{{ display_title }}</h2>
       <p>Chat with other UVA students</p>
     </div>
 

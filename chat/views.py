@@ -13,8 +13,24 @@ from .models import ChatRoom, Message
 def lobby(request: HttpRequest) -> HttpResponse:
     request.session['username'] = request.user.username
     rooms = ChatRoom.objects.filter(members=request.user).order_by('name')
+    rooms_data = []
+    for room in rooms:
+        display_name = room.name
+        if not room.is_group and room.name.startswith('pm_'):
+            try:
+                other_user = room.members.exclude(id=request.user.id).get()
+                display_name = other_user.username
+            except User.DoesNotExist:
+                display_name = "User Not Found"
+            except Exception:
+                pass 
+        
+        rooms_data.append({
+            'room': room,
+            'display_name': display_name
+        })
     all_users = User.objects.exclude(id=request.user.id).order_by('username')
-    return render(request, "lobby.html", {'rooms': rooms, 'all_users': all_users, 'user': request.user})
+    return render(request, "lobby.html", {'rooms': rooms_data, 'all_users': all_users, 'user': request.user})
 
 @login_required
 def room(request: HttpRequest, room_name: str) -> HttpResponse:
@@ -24,10 +40,19 @@ def room(request: HttpRequest, room_name: str) -> HttpResponse:
     
     messages = Message.objects.filter(room=room).order_by('timestamp')
 
+    display_title = room.name
+    if not room.is_group and room.name.startswith('pm_'):
+        other_users = room.members.exclude(id=request.user.id)
+        if other_users.exists():
+            other_user = other_users.first()
+            display_title = other_user.username       
+    elif room.is_group:
+        display_title = room.name
     return render(request, "room.html", {
         'room': room, 
         'is_muted': is_muted,
-        'messages': messages  # Add this
+        'messages': messages,  # Add this
+        'display_title': display_title,
     })
 
 @login_required

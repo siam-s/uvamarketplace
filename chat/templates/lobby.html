@@ -268,62 +268,72 @@
       <!-- Group Chats Section -->
       <div class="chat-section">
         <div class="section-header">
-          <h3>
-            <span>💬</span>
-            <span>Group Chats</span>
-          </h3>
-          <a href="{% url 'create_group_chat' %}" class="new-chat-btn">+ Create New</a>
+            <h3>
+                <span>💬</span>
+                <span>Group Chats</span>
+            </h3>
+            <a href="{% url 'create_group_chat' %}" class="new-chat-btn">+ Create New</a>
         </div>
 
-        {% if rooms %}
-          <div class="chat-grid">
-            {% for room in rooms %}
-              <a href="{% url 'room' room_name=room.name %}" class="chat-card">
-                <div class="chat-icon">#</div>
-                <div class="chat-info">
-                  <div class="chat-name">{{ room.name }}</div>
-                  <div class="chat-type">Group Chat</div>
-                </div>
-              </a>
+        <div class="chat-grid">
+            {% for data in rooms %}
+                {% if data.room.is_group %} <a href="{% url 'room' room_name=data.room.name %}" class="chat-card">
+                        <div class="chat-icon">#</div>
+                        <div class="chat-info">
+                            <div class="chat-name">{{ data.display_name }}</div>
+                            <div class="chat-type">Group Chat</div>
+                        </div>
+                    </a>
+                {% endif %}
             {% endfor %}
-          </div>
-        {% else %}
-          <div class="empty-state">
-            No group chats yet. Create one to get started!
-          </div>
-        {% endif %}
+        </div>
       </div>
 
       <!-- Private Chats Section -->
       <div class="chat-section">
         <div class="section-header">
-          <h3>
-            <span>💬</span>
-            <span>Direct Messages</span>
-          </h3>
+            <h3>
+                <span>💬</span>
+                <span>Direct Messages</span>
+            </h3>
         </div>
 
-        {% for u in all_users %}
-          {% if u != user %}
-            <div class="private-chat-item">
-              <form action="{% url 'private_chat' u.username %}" method="post" style="flex: 1; margin: 0;">
-                {% csrf_token %}
-                <button type="submit" class="chat-user-btn">
-                  <span>👤</span>
-                  <span>{{ u.username }}</span>
-                </button>
-              </form>
+        <h4>Existing Chats:</h4>
+        <div class="chat-grid">
+            {% for data in rooms %}
+                {% if not data.room.is_group %} <a href="{% url 'room' room_name=data.room.name %}" class="chat-card chat-user-btn">
+                        <div class="chat-icon">👤</div>
+                        <div class="chat-info">
+                            <div class="chat-name">{{ data.display_name }}</div>
+                            <div class="chat-type">Private Chat</div>
+                        </div>
+                    </a>
+                {% endif %}
+            {% endfor %}
+        </div>
 
-              {% if user.is_staff or user.is_superuser %}
-                <form action="{% url 'mod_menu' u.username %}" method="post" style="margin: 0;">
-                  {% csrf_token %}
-                  <button type="submit" class="mod-btn">
-                    Moderate
-                  </button>
-                </form>
-              {% endif %}
-            </div>
-          {% endif %}
+        <h4 style="margin-top: 20px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Start New Chat:</h4>
+        {% for u in all_users %}
+            {% if u != user %}
+                <div class="private-chat-item">
+                    <form action="{% url 'private_chat' u.username %}" method="post" style="flex: 1; margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="chat-user-btn">
+                            <span>👤</span>
+                            <span>{{ u.username }}</span>
+                        </button>
+                    </form>
+
+                    {% if user.is_staff or user.is_superuser %}
+                        <form action="{% url 'mod_menu' u.username %}" method="post" style="margin: 0;">
+                            {% csrf_token %}
+                            <button type="submit" class="mod-btn">
+                                Moderate
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
         {% endfor %}
       </div>
     </main>
