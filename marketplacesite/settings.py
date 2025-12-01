@@ -209,9 +209,15 @@ SOCIALACCOUNT_PROVIDERS = {
 
 CSRF_TRUSTED_ORIGINS = [
     "https://uva-marketplace-a230050dc51c.herokuapp.com",
+    'https://*.herokuapp.com',
 ]
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SAMESITE = 'Lax'
 
 SITE_ID = 35
 

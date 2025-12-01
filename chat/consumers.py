@@ -55,6 +55,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     @staticmethod
     async def get_room(room_name):
+        from .models import ChatRoom
         from channels.db import database_sync_to_async
         @database_sync_to_async
         def _get():
