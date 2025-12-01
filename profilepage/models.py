@@ -2,6 +2,7 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
+from django.core.files.storage import default_storage
 
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE) 
@@ -13,14 +14,27 @@ class Profile(models.Model):
     def __str__(self):
         return f'{self.user.username}\'s Profile' 
     
-    @receiver(post_save, sender=User)
-    def create_profile(sender, instance, created, **kwargs):
-        if created:
-            user_profile = Profile(user=instance)
-            user_profile.save() 
+    def save(self, *args, **kwargs):
+        try:
+            old = Profile.objects.get(pk=self.pk)
+        except Profile.DoesNotExist:
+            old = None
+
+        # Delete old pfp from S3 if a new one is uploaded
+        if old and old.pfp and old.pfp != self.pfp:
+            if "default_user.jpg" not in old.pfp.name:  # Don't delete the default image
+                if default_storage.exists(old.pfp.name):
+                    default_storage.delete(old.pfp.name)
+
+        super().save(*args, **kwargs)
 
     @property
     def pfp_url(self):
         if self.pfp:
             return self.pfp.url
         return 'static/images/default_user.jpg'
+
+@receiver(post_save, sender=User)
+def create_profile(sender, instance, created, **kwargs):
+    if created:
+        Profile.objects.create(user=instance)
