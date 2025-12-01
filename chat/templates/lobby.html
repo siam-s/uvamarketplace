@@ -4,84 +4,226 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chat Lobby</title>
+    <title>Chat Lobby - UVAMarket</title>
     <link rel="stylesheet" href="{% static 'css/global.css' %}" />
     <style>
       :root {
-        --uva-blue: #0057b8;
-        --uva-light: #eaf0f9;
-        --bg: #f8fafc;
+        --uva-blue: #2563eb;
+        --uva-dark: #1d4ed8;
+        --uva-light: #eff6ff;
+        --bg: #f3f4f6;
         --gray: #6b7280;
+        --gray-dark: #374151;
       }
 
       body {
         margin: 0;
-        font-family: "Inter", system-ui, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         background-color: var(--bg);
       }
 
-      main {
-        display: flex;
-        height: calc(100vh - 80px);
-      }
-
-      /* -------- Sidebar -------- */
-      .sidebar {
-        width: 280px;
-        background-color: var(--uva-light);
-        border-right: 1px solid #dbe2eb;
-        padding: 1.5rem;
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-        overflow-y: auto;
-      }
-
-      .sidebar h3 {
-        font-size: 1rem;
-        text-transform: uppercase;
-        color: var(--uva-blue);
-        font-weight: 700;
-        margin-bottom: 0.5rem;
-      }
-
-      .sidebar-section {
+      header {
         background: white;
-        border-radius: 10px;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
-        padding: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 0 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 70px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
       }
 
-      .sidebar-section ul {
-        list-style: none;
+      header h1 {
         margin: 0;
-        padding: 0;
+        font-size: 1.5rem;
+        color: var(--uva-blue);
       }
 
-      .sidebar-section li {
-        margin: 0.4rem 0;
-      }
-
-      .sidebar-section a {
+      header a {
         text-decoration: none;
-        color: #111827;
-        font-weight: 500;
-        display: block;
-        padding: 6px 8px;
-        border-radius: 6px;
+      }
+
+      header button {
+        background: var(--uva-blue);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
         transition: background 0.2s;
       }
 
-      .sidebar-section a:hover {
-        background-color: var(--uva-light);
+      header button:hover {
+        background: var(--uva-dark);
       }
 
-      .sidebar button {
-        background-color: var(--uva-blue);
+      main {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 40px 20px;
+      }
+
+      .welcome-section {
+        text-align: center;
+        margin-bottom: 40px;
+      }
+
+      .welcome-section h2 {
+        font-size: 2rem;
+        color: var(--gray-dark);
+        margin: 0 0 12px;
+        font-weight: 700;
+      }
+
+      .welcome-section p {
+        color: var(--gray);
+        font-size: 1.1rem;
+      }
+
+      .chat-section {
+        background: white;
+        border-radius: 12px;
+        padding: 32px;
+        margin-bottom: 24px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      }
+
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid var(--uva-light);
+      }
+
+      .section-header h3 {
+        margin: 0;
+        font-size: 1.25rem;
+        color: var(--gray-dark);
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .new-chat-btn {
+        background: var(--uva-blue);
         color: white;
         border: none;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      .new-chat-btn:hover {
+        background: var(--uva-dark);
+        transform: translateY(-1px);
+      }
+
+      .chat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 16px;
+      }
+
+      .chat-card {
+        background: var(--bg);
+        border: 2px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 20px;
+        text-decoration: none;
+        color: var(--gray-dark);
+        transition: all 0.2s;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .chat-card:hover {
+        border-color: var(--uva-blue);
+        background: var(--uva-light);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+      }
+
+      .chat-icon {
+        font-size: 2rem;
+        flex-shrink: 0;
+      }
+
+      .chat-info {
+        flex: 1;
+      }
+
+      .chat-name {
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 4px;
+        color: var(--gray-dark);
+      }
+
+      .chat-type {
+        font-size: 0.875rem;
+        color: var(--gray);
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: var(--gray);
+        font-style: italic;
+      }
+
+      .private-chat-item {
+        background: var(--bg);
+        border: 2px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 16px 20px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: all 0.2s;
+      }
+
+      .private-chat-item:hover {
+        border-color: var(--uva-blue);
+        background: var(--uva-light);
+      }
+
+      .chat-user-btn {
+        background: transparent;
+        border: none;
+        color: var(--gray-dark);
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: color 0.2s;
+      }
+
+      .chat-user-btn:hover {
+        color: var(--uva-blue);
+      }
+
+      .mod-btn {
+        background: #ef4444;
+        color: white;
+        border: none;
+        padding: 6px 14px;
         border-radius: 6px;
-        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
         font-weight: 600;
         cursor: pointer;
         transition: background 0.2s;
@@ -128,87 +270,103 @@
           border-right: none;
           border-bottom: 1px solid #dbe2eb;
         }
+
+        .mod-btn:hover {
+          background: #dc2626;
+        }
+
+        .chat-grid {
+          grid-template-columns: 1fr;
+        }
       }
     </style>
   </head>
 
   <body>
     <header>
+      <a href="{% url 'homepage' %}">
+        <h1>UVAMarket</h1>
+      </a>
       <div>
-        <a href="{% url 'homepage' %}">
-          <h1>UVAMarket</h1>
-        </a>
+        {% if not user.is_authenticated %}
+          <a href="{% url 'google_direct_login' %}">
+            <button>Login / Sign Up</button>
+          </a>
+        {% else %}
+          <a href="{% url 'logout' %}">
+            <button>Logout</button>
+          </a>
+        {% endif %}
       </div>
-      {% if not user.is_authenticated %}
-        <a href="{% url 'google_direct_login' %}">
-          <button>Login / Sign Up</button>
-        </a>
-      {% else %}
-        <a href="{% url 'logout' %}">
-          <button>Logout</button>
-        </a>
-      {% endif %}
     </header>
 
     <main>
-      <!-- Sidebar -->
-      <aside>
-        <div>
-          <h3>Welcome, {{ user.username }}</h3>
+      <div class="welcome-section">
+        <h2>Welcome to UVAMarket Chat, {{ user.username }}! 👋</h2>
+        <p>Connect with other UVA students! </p>
+      </div>
+
+      <!-- Group Chats Section -->
+      <div class="chat-section">
+        <div class="section-header">
+          <h3>
+            <span>💬</span>
+            <span>Group Chats</span>
+          </h3>
+          <a href="{% url 'create_group_chat' %}" class="new-chat-btn">+ Create New</a>
         </div>
 
-        <div>
-          <div>
-            <h3>Group Chats</h3>
-            <a href="{% url 'create_group_chat' %}">
-              <button>+ New</button>
-            </a>
-          </div>
-          <ul>
+        {% if rooms %}
+          <div class="chat-grid">
             {% for room in rooms %}
-              <li><a href="{% url 'room' room_name=room.name %}"># {{ room.name }}</a></li>
-            {% empty %}
-              <p>No chats yet.</p>
+              <a href="{% url 'room' room_name=room.name %}" class="chat-card">
+                <div class="chat-icon">#</div>
+                <div class="chat-info">
+                  <div class="chat-name">{{ room.name }}</div>
+                  <div class="chat-type">Group Chat</div>
+                </div>
+              </a>
             {% endfor %}
-          </ul>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            No group chats yet. Create one to get started!
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Private Chats Section -->
+      <div class="chat-section">
+        <div class="section-header">
+          <h3>
+            <span>💬</span>
+            <span>Direct Messages</span>
+          </h3>
         </div>
 
-        <div>
-          <h3>Private Chats</h3>
-          <ul>
-            {% for u in all_users %}
-              {% if u != user %}
-                <li>
-                  <form action="{% url 'private_chat' u.username %}" method="post">
-                    {% csrf_token %}
-                    <button type="submit">
-                      💬 {{ u.username }}
-                    </button>
-                  </form>
+        {% for u in all_users %}
+          {% if u != user %}
+            <div class="private-chat-item">
+              <form action="{% url 'private_chat' u.username %}" method="post" style="flex: 1; margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="chat-user-btn">
+                  <span>👤</span>
+                  <span>{{ u.username }}</span>
+                </button>
+              </form>
 
-                  {% if user.is_staff or user.is_superuser %}
-                    <form action="{% url 'mod_menu' u.username %}" method="post">
-                      {% csrf_token %}
-                      <button type="submit">
-                        Mod
-                      </button>
-                    </form>
-                  {% endif %}
-                </li>
+              {% if user.is_staff or user.is_superuser %}
+                <form action="{% url 'mod_menu' u.username %}" method="post" style="margin: 0;">
+                  {% csrf_token %}
+                  <button type="submit" class="mod-btn">
+                    Moderate
+                  </button>
+                </form>
               {% endif %}
-            {% endfor %}
-          </ul>
-        </div>
-      </aside>
-
-      <!-- Chat main -->
-      <section>
-        <div>
-          <img src="{% static 'images/chat_icon.png' %}" alt="Chat Icon">
-          <h2>Welcome to the Chat Lobby</h2>
-          <p>Select a chat room or start a new one from the sidebar.</p>
-        </div>
-      </section>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
     </main>
   </body>
 </html>
