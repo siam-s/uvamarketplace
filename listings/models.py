@@ -1,7 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.core.files.storage import default_storage
-import os
 from datetime import datetime
 
 def listing_media_upload_to(instance, filename):
@@ -32,10 +31,7 @@ class ListingMedia(models.Model):
     is_video = models.BooleanField(default=False)
 
     def save(self, *args, **kwargs):
-        # Ensure only one video per listing
-        if self.is_video:
-            ListingMedia.objects.filter(listing=self.listing, is_video=True).exclude(pk=self.pk).delete()
-        
+        # Delete old file if replacing
         if self.pk:
             try:
                 old = ListingMedia.objects.get(pk=self.pk)
@@ -44,9 +40,8 @@ class ListingMedia(models.Model):
             except ListingMedia.DoesNotExist:
                 pass
 
-        if self.file and hasattr(self.file, 'name'):
-            ext = self.file.name.split('.')[-1]
-            timestamp = datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S%f')
-            self.file.name = f"listings/{self.listing.seller.username}_{timestamp}.{ext}"
+        # Ensure only one video per listing
+        if self.is_video:
+            ListingMedia.objects.filter(listing=self.listing, is_video=True).exclude(pk=self.pk).delete()
 
         super().save(*args, **kwargs)
