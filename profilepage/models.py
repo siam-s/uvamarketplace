@@ -13,14 +13,14 @@ class Profile(models.Model):
     def __str__(self):
         return f'{self.user.username}\'s Profile' 
     
-@receiver(post_save, sender=User)
-def create_profile(sender, instance, created, **kwargs):
-    if created:
-        user_profile = Profile(user=instance)
-        user_profile.save() 
+    @receiver(post_save, sender=User)
+    def create_profile(sender, instance, created, **kwargs):
+        if created:
+            user_profile = Profile(user=instance)
+            user_profile.save() 
 
-@property
-def pfp_url(self):
-    if self.pfp:
-        return self.pfp.url
-    return 'static/images/default_user.jpg'
+    @property
+    def pfp_url(self):
+        if self.pfp:
+            return self.pfp.url
+        return 'static/images/default_user.jpg'
