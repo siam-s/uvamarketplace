@@ -35,6 +35,7 @@ def edit_profile(request):
         current_password = request.POST.get('current_password', '')
         new_password = request.POST.get('new_password', '')
         confirm_password = request.POST.get('confirm_password', '')
+        pfp = request.FILES.get('pfp')
         
         # Validate and update basic info
         try:
@@ -46,8 +47,10 @@ def edit_profile(request):
             user.username = username
             user.email = email
             
-            # Update profile with bio
+            # Update profile with bio and pfp
             profile.bio = bio
+            if pfp:
+                profile.pfp = pfp
             profile.save()
             
             # Handle password change (only if all password fields are filled)

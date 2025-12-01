@@ -8,9 +8,10 @@ class Profile(models.Model):
     computing_id = models.CharField(max_length=10, null=True)
     is_verified_uva = models.BooleanField(default=False)
     bio = models.TextField(max_length=500, blank=True, default='') 
+    pfp = models.ImageField(upload_to='static/images/pfps', default='static/images/default_user.jpg')
 
     def __str__(self):
-        return f'{self.user.username} Profile' 
+        return f'{self.user.username}\'s Profile' 
     
 @receiver(post_save, sender=User)
 def create_profile(sender, instance, created, **kwargs):
