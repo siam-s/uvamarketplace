@@ -26,11 +26,14 @@ class Profile(models.Model):
         except Profile.DoesNotExist:
             old = None
 
-        # Delete old pfp from S3 if a new one is uploaded
-        if old and old.pfp and old.pfp != self.pfp:
-            if "default_user.jpg" not in old.pfp.name:  # Don't delete the default image
-                if default_storage.exists(old.pfp.name):
-                    default_storage.delete(old.pfp.name)
+        if old and old.pfp and "default_user.jpg" not in old.pfp.name:
+            if default_storage.exists(old.pfp.name):
+                default_storage.delete(old.pfp.name)
+
+        # Force new filename even if user uploads same image
+        if self.pfp and hasattr(self.pfp, 'name'):
+            ext = self.pfp.name.split('.')[-1]
+            self.pfp.name = f"pfps/{self.user.username}_pfp.{ext}"
 
         super().save(*args, **kwargs)
 
