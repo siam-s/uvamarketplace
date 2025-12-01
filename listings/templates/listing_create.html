@@ -92,8 +92,10 @@
     
     <div class="form-container">
         <form method="post" enctype="multipart/form-data">
-            {% csrf_token %} 
-            
+            {% csrf_token %}
+
+            <!-- ListingForm Fields -->
+            <h2>Listing Details</h2>
             {% for field in form %}
                 <p>
                     {{ field.label_tag }}
@@ -104,8 +106,20 @@
                 </p>
             {% endfor %}
 
+            <!-- Multiple Media Uploads -->
+            <h2>Upload Media</h2>
+            <p>
+                <label for="media_files">Images/Videos (multiple allowed)</label>
+                <input type="file" name="media_files" id="media_files" multiple>
+            </p>
+            <p>
+                <label for="video_file">Optional Video (single)</label>
+                <input type="file" name="video_file" id="video_file" accept="video/*">
+            </p>
+
             <button type="submit" class="btn-primary">
-                {% if object %}Update Listing{% else %}Post Listing{% endif %}</button>
+                {% if object %}Update Listing{% else %}Post Listing{% endif %}
+            </button>
             <a href="{% url 'marketplace_dashboard' %}" class="btn-secondary">Cancel</a>
         </form>
     </div>

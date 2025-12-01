@@ -1,7 +1,7 @@
 from django.shortcuts import render, get_object_or_404
 from django.views import View
-from .models import Listing
-from .forms import ListingForm
+from .models import Listing, ListingMedia
+from .forms import ListingForm, ListingMediaForm
 from django.urls import reverse_lazy
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect
@@ -11,17 +11,23 @@ from django.views.generic import CreateView, DetailView, UpdateView, DeleteView
 @login_required
 def create_listing(request):
     if request.method == 'POST':
-        form = ListingForm(request.POST, request.FILES) 
+        form = ListingForm(request.POST)
         if form.is_valid():
             new_listing = form.save(commit=False)
             new_listing.seller = request.user
             new_listing.save()
-            
-            return redirect('marketplace_dashboard') 
+
+            # handle multiple uploaded files
+            files = request.FILES.getlist('media_files') 
+            for f in files:
+                ListingMedia.objects.create(listing=new_listing, file=f)
+
+            return redirect('marketplace_dashboard')
     else:
         form = ListingForm()
-        
-    return render(request, 'listing_create.html', {'form': form})
+        media_form = ListingMediaForm()
+
+    return render(request, 'listing_create.html', {'form': form, 'media_form': media_form})
 
 def listing_detail(request, pk):
     listing = get_object_or_404(Listing, pk=pk)
