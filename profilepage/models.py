@@ -1,18 +1,24 @@
+import os
 from django.db import models
 from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.core.files.storage import default_storage
 
+def pfp_upload_to(instance, filename):
+        ext = filename.split('.')[-1]  # get file extension
+        filename = f"{instance.user.username}_pfp.{ext}"
+        return os.path.join('pfps', filename) 
+
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE) 
     computing_id = models.CharField(max_length=10, null=True)
     is_verified_uva = models.BooleanField(default=False)
     bio = models.TextField(max_length=500, blank=True, default='') 
-    pfp = models.ImageField(upload_to='pfps/', default='static/images/default_user.jpg', blank=True, null=True)
+    pfp = models.ImageField(upload_to=pfp_upload_to, default='static/images/default_user.jpg', blank=True, null=True)
 
     def __str__(self):
-        return f'{self.user.username}\'s Profile' 
+        return f'{self.user.username}\'s Profile'
     
     def save(self, *args, **kwargs):
         try:
