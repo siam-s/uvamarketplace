@@ -1,11 +1,11 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.core.files.storage import default_storage
-from datetime import datetime
+from datetime import datetime, timezone
 
 def listing_media_upload_to(instance, filename):
     ext = filename.split('.')[-1]
-    timestamp = datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S%f')
+    timestamp = datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')
     return f"listings/{instance.listing.seller.username}_{timestamp}.{ext}"
 
 class Category(models.Model):
