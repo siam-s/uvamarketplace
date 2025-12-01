@@ -5,7 +5,8 @@ from .forms import ListingForm
 from django.urls import reverse_lazy
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect
-<<<<<<< HEAD
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views.generic import CreateView, DetailView, UpdateView, DeleteView
 
 @login_required
 def create_listing(request):
@@ -30,9 +31,6 @@ def listing_detail(request, pk):
     }
     
     return render(request, 'listing_detail.html', context)
-=======
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import CreateView, DetailView, UpdateView, DeleteView
 
 class ListingCreateView(LoginRequiredMixin, CreateView):
     model = Listing
@@ -60,4 +58,3 @@ class ListingDeleteView(LoginRequiredMixin, DeleteView):
 class ListingDetailView(DetailView):
     model = Listing
     template_name = 'listing_detail.html'
->>>>>>> b141a53a59515b6dd0e654becf85894dab9b4803
