@@ -12,15 +12,19 @@ from django.views.generic import CreateView, DetailView, UpdateView, DeleteView
 def create_listing(request):
     if request.method == 'POST':
         form = ListingForm(request.POST)
+        media_form = ListingMediaForm(request.POST, request.FILES)
         if form.is_valid():
             new_listing = form.save(commit=False)
             new_listing.seller = request.user
             new_listing.save()
 
-            # handle multiple uploaded files
-            files = request.FILES.getlist('media_files') 
-            for f in files:
-                ListingMedia.objects.create(listing=new_listing, file=f)
+            images = request.FILES.getlist('media_files')
+            for img in images:
+                ListingMedia.objects.create(listing=new_listing, file=img, is_video=False)
+
+            video = request.FILES.get('video_file')
+            if video:
+                ListingMedia.objects.create(listing=new_listing, file=video, is_video=True)
 
             return redirect('marketplace_dashboard')
     else:
@@ -28,15 +32,6 @@ def create_listing(request):
         media_form = ListingMediaForm()
 
     return render(request, 'listing_create.html', {'form': form, 'media_form': media_form})
-
-def listing_detail(request, pk):
-    listing = get_object_or_404(Listing, pk=pk)
-    
-    context = {
-        'listing': listing,
-    }
-    
-    return render(request, 'listing_detail.html', context)
 
 class ListingCreateView(LoginRequiredMixin, CreateView):
     model = Listing
