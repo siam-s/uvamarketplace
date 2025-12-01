@@ -31,17 +31,7 @@ class ListingMedia(models.Model):
     is_video = models.BooleanField(default=False)
 
     def save(self, *args, **kwargs):
-        # Delete old file if replacing
-        if self.pk:
-            try:
-                old = ListingMedia.objects.get(pk=self.pk)
-                if old.file != self.file and default_storage.exists(old.file.name):
-                    default_storage.delete(old.file.name)
-            except ListingMedia.DoesNotExist:
-                pass
-
         # Ensure only one video per listing
         if self.is_video:
             ListingMedia.objects.filter(listing=self.listing, is_video=True).exclude(pk=self.pk).delete()
-
         super().save(*args, **kwargs)
