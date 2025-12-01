@@ -11,8 +11,6 @@ from django.views.generic import CreateView, DetailView, UpdateView, DeleteView
 @login_required
 def create_listing(request):
     if request.method == 'POST':
-        #debug line
-        print("FILES RECEIVED:", request.FILES)
 
         form = ListingForm(request.POST)
         media_form = ListingMediaForm(request.POST, request.FILES)

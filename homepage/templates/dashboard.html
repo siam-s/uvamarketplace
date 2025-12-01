@@ -170,15 +170,19 @@
 
         <div class="listings-grid">
             {% for listing in listings %}
-            <a href="{% url 'listing_detail' listing.id %}" class="card">
-                <img src="{{ listing.image.url }}">
-                <div class="card-body">
-                    <div class="card-title">{{ listing.title }}</div>
-                    <div class="card-price">${{ listing.price|floatformat:2 }}</div>
-                    <div class="card-seller">{{ listing.seller.username }}</div>
-                    <div class="tag">{{ listing.category.name }}</div> 
-                </div>
-            </a>
+                <a href="{% url 'listing_detail' listing.id %}" class="card">
+                    {% if listing.media.all %}
+                        <img src="{{ listing.media.all.0.file.url }}" alt="{{ listing.title }}">
+                    {% else %}
+                        <img src="{% static 'images/placeholder_listing.jpg' %}" alt="{{ listing.title }}">
+                    {% endif %}
+                    <div class="card-body">
+                        <div class="card-title">{{ listing.title }}</div>
+                        <div class="card-price">${{ listing.price|floatformat:2 }}</div>
+                        <div class="card-seller">{{ listing.seller.username }}</div>
+                        <div class="tag">{{ listing.category.name }}</div> 
+                    </div>
+                </a>
             {% empty %}
                 <p>No listings match your current criteria.</p>
             {% endfor %}
