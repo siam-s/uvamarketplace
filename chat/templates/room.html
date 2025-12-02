@@ -106,6 +106,18 @@
       background: white;
       border-radius: 12px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      animation: slideIn 0.2s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     #chat-log .message b {
@@ -238,26 +250,19 @@
 
   <script>
     const roomName = "{{ room.name }}";
+    const chatLog = document.querySelector('#chat-log');
+    const messageInput = document.querySelector('#chat-message-input');
+    const submitButton = document.querySelector('#chat-message-submit');
+
+    // Setup WebSocket connection
     const protocol = window.location.protocol === "https:" ? "wss://" : "ws://";
     const chatSocket = new WebSocket(
         protocol + window.location.host + '/ws/chat/' + roomName + '/'
     );
 
-    chatSocket.onmessage = function(e) {
-        const data = JSON.parse(e.data);
-        document.querySelector('#chat-log').innerHTML +=
-            `<p><b>${data.sender}:</b> ${data.message}</p>`;
-    };
-
-    document.querySelector('#chat-message-submit').onclick = function() {
-        const messageInput = document.querySelector('#chat-message-input');
-        chatSocket.send(JSON.stringify({'message': messageInput.value}));
-        messageInput.value = '';
-    };
-    const chatLog = document.querySelector('#chat-log');
-
+    // WebSocket event handlers
     chatSocket.onopen = function(e) {
-        console.log('WebSocket connected');
+        console.log('WebSocket connected successfully');
     };
 
     chatSocket.onerror = function(e) {
@@ -265,14 +270,14 @@
     };
 
     chatSocket.onclose = function(e) {
-        console.log('WebSocket closed');
+        console.log('WebSocket connection closed');
     };
 
     chatSocket.onmessage = function(e) {
         console.log('Message received:', e.data);
         const data = JSON.parse(e.data);
         
-        // Create message element with proper styling
+        // Create and append new message
         const messageElement = document.createElement('div');
         messageElement.className = 'message';
         messageElement.innerHTML = `<b>${data.sender}:</b> ${data.message}`;
@@ -282,26 +287,29 @@
         chatLog.scrollTop = chatLog.scrollHeight;
     };
 
-    const messageInput = document.querySelector('#chat-message-input');
-    const submitButton = document.querySelector('#chat-message-submit');
-
-    if (submitButton && messageInput) {
-      submitButton.onclick = function() {
-          const message = messageInput.value.trim();
-          if (message) {
+    // Send message function
+    function sendMessage() {
+        if (!messageInput) return;
+        
+        const message = messageInput.value.trim();
+        if (message) {
             console.log('Sending message:', message);
             chatSocket.send(JSON.stringify({'message': message}));
             messageInput.value = '';
-          }
-      };
+        }
+    }
 
-      // Send on Enter key
-      messageInput.addEventListener('keypress', function(e) {
-          if (e.key === 'Enter') {
-              e.preventDefault();
-              submitButton.click();
-          }
-      });
+    // Event listeners for sending messages
+    if (submitButton && messageInput) {
+        submitButton.onclick = sendMessage;
+        
+        // Send on Enter key
+        messageInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
     }
 
     // Auto-scroll to bottom on page load

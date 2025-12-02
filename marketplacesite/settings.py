@@ -29,7 +29,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
 ALLOWED_HOSTS = ['uva-marketplace-a230050dc51c.herokuapp.com', 'localhost', '127.0.0.1']
 
@@ -123,17 +123,29 @@ CACHES = {
     }
 }
 
-CHANNEL_LAYERS = {
-    "default": {
-        "BACKEND": "channels_redis.core.RedisChannelLayer",
-        "CONFIG": {
-            "hosts": [{
-                "address": redis_url,
-                "ssl_cert_reqs": None,  # disables cert verification, Heroku self-signed
-            }],
+# Determine environment
+IS_HEROKU = 'DYNO' in os.environ
+
+if IS_HEROKU:
+    # Production: Use Redis with SSL
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels_redis.core.RedisChannelLayer",
+            "CONFIG": {
+                "hosts": [{
+                    "address": redis_url,
+                    "ssl_cert_reqs": None,
+                }],
+            },
         },
-    },
-}
+    }
+else:
+    # Local development: Use InMemory (no Redis needed)
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels.layers.InMemoryChannelLayer"
+        }
+    }
 
 
 # Database
