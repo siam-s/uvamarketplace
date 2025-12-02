@@ -147,8 +147,11 @@
 
     <!-- SIDEBAR -->
     <div class="sidebar">
-        <h3>Search</h3>
-        <input type="text" placeholder="Search items…">
+        <h3>Search</h3>        
+        <form method="GET" action="">
+            <input type="text" placeholder="Search items..." name="q" value="{{ search_query }}">
+            <input type="submit" hidden>
+        </form>
 
         <h3>Price Range</h3>
         <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
