@@ -1,6 +1,5 @@
-# Async handler that sends and receives messages over WebSocket for chat functionality
-
 import json
+import re
 from channels.generic.websocket import AsyncWebsocketConsumer
 from .models import Message
 
@@ -8,7 +7,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
     async def connect(self):
         from .models import ChatRoom
         self.room_name = self.scope['url_route']['kwargs']['room_name']
-        self.room_group_name = f'chat_{self.room_name}'
+        
+        # SANITIZE the room name - remove spaces and special characters
+        sanitized_name = re.sub(r'[^a-zA-Z0-9_.-]', '_', self.room_name)
+        self.room_group_name = f'chat_{sanitized_name}'
+        
         user = self.scope["user"]
 
         # Verify that the user is a member of the chat room
@@ -26,10 +29,12 @@ class ChatConsumer(AsyncWebsocketConsumer):
             self.channel_name
         )
         await self.accept()
+        
     async def disconnect(self, close_code):
         await self.channel_layer.group_discard(
             self.room_group_name, self.channel_name
         )
+        
     async def receive(self, text_data):
         user = self.scope["user"]
         text_data_json = json.loads(text_data)
@@ -46,6 +51,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 'timestamp': msg.timestamp.isoformat(),
             }
         )
+        
     async def chat_message(self, event):
         await self.send(text_data=json.dumps({
             'message': event['message'],
@@ -59,7 +65,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         from channels.db import database_sync_to_async
         @database_sync_to_async
         def _get():
-            return ChatRoom.objects.get(name = room_name)
+            return ChatRoom.objects.get(name=room_name)
         return await _get()
     
     @staticmethod
@@ -69,6 +75,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         def _check():
             return room.members.filter(id=user.id).exists()
         return await _check()
+        
     @staticmethod
     async def create_message(room, user, content):
         from channels.db import database_sync_to_async
