@@ -12,7 +12,8 @@ def marketplace_dashboard(request):
     min = request.GET.get('min', None)
     max = request.GET.get('max', None)
 
-    if search_query: all_listings = all_listings.filter(title__icontains=q)
+
+    if search_query: all_listings = all_listings.filter(title__icontains=search_query)
     if min: all_listings = all_listings.filter(price__gte=min)
     if max: all_listings = all_listings.filter(price__lte=max)
     
