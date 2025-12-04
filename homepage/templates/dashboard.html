@@ -146,18 +146,15 @@
 <div class="dashboard-wrapper">
 
     <!-- SIDEBAR -->
-    <div class="sidebar">
-        <h3>Search</h3>        
+    <div class="sidebar">       
         <form method="GET" action="">
-            <input type="text" placeholder="Search items..." name="q" value="{{ search_query }}">
+            <h3>Search</h3> 
+            <input type="text" placeholder="Search items..." name="q" value="{{ search_query }}" style="width:90%">
+            <h3>Price Range</h3>
+            <input type="number" step="0.01" min="0" placeholder="Min price" name="min" value="{{ min }}" style="width:40%">
+            <input type="number" step="0.01" min="0" placeholder="Max price" name="max" value="{{ max }}" style="width:40%">
             <input type="submit" hidden>
         </form>
-
-        <h3>Price Range</h3>
-        <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
-            <span>$0</span><span>$200</span>
-        </div>
-        <input type="range" min="0" max="200" value="200">
         <a href="{% url 'lobby' %}" class="sidebar-link">Messages</a>
     </div>
 
