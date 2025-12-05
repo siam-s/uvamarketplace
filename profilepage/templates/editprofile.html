@@ -69,6 +69,9 @@
             font-size: 14px;
             font-weight: 600;
             transition: background-color 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
         }
         
         .btn-primary {
@@ -114,6 +117,30 @@
             font-size: 12px;
             color: #6b7280;
             margin-top: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .char-counter {
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .char-counter.warning {
+            color: #f59e0b;
+        }
+
+        .char-counter.danger {
+            color: #ef4444;
+        }
+
+        .bio-wrapper {
+            position: relative;
+        }
+
+        .bio-wrapper textarea.error {
+            border-color: #ef4444;
         }
     </style>
 </head>
@@ -150,8 +177,15 @@
             
             <div class="form-group">
                 <label for="bio">Bio</label>
-                <textarea id="bio" name="bio" placeholder="Tell us about yourself...">{{ profile.bio }}</textarea>
-                <p class="help-text">A short description about yourself</p>
+                <div class="bio-wrapper">
+                    <textarea id="bio" name="bio" placeholder="Tell us about yourself..." maxlength="500">{{ profile.bio }}</textarea>
+                </div>
+                <p class="help-text">
+                    <span>A short description about yourself</span>
+                    <span class="char-counter" id="charCounter">
+                        <span id="currentCount">{{ profile.bio|length|default:0 }}</span>/500
+                    </span>
+                </p>
             </div>
             
             <hr style="margin: 30px 0; border: none; border-top: 1px solid #e5e7eb;">
@@ -190,5 +224,37 @@
     <footer>
         © 2025 UVAMarket. Built for the University of Virginia community.
     </footer>
+
+    <script>
+        const bioTextarea = document.getElementById('bio');
+        const charCounter = document.getElementById('charCounter');
+        const currentCount = document.getElementById('currentCount');
+        const maxLength = 500;
+
+        function updateCharCounter() {
+            const length = bioTextarea.value.length;
+            currentCount.textContent = length;
+
+            // Remove all classes first
+            charCounter.classList.remove('warning', 'danger');
+
+            // Add appropriate class based on length
+            if (length >= maxLength) {
+                charCounter.classList.add('danger');
+                bioTextarea.classList.add('error');
+            } else if (length >= maxLength * 0.9) { // 90% threshold (450 chars)
+                charCounter.classList.add('warning');
+                bioTextarea.classList.remove('error');
+            } else {
+                bioTextarea.classList.remove('error');
+            }
+        }
+
+        // Update counter on input
+        bioTextarea.addEventListener('input', updateCharCounter);
+
+        // Initialize counter on page load
+        updateCharCounter();
+    </script>
 </body>
 </html>
