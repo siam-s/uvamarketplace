@@ -46,6 +46,22 @@
         margin-bottom: 20px;
     }
 
+    .sidebar button[type="submit"] {
+        width: 90%;
+        padding: 10px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 500;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    .sidebar button[type="submit"]:hover {
+        background: #1d4ed8;
+    }
+
     /* MAIN CONTENT */
     .main-content {
         flex: 1;
@@ -153,7 +169,7 @@
             <h3>Price Range</h3>
             <input type="number" step="0.01" min="0" placeholder="Min price" name="min" value="{{ min }}" style="width:40%">
             <input type="number" step="0.01" min="0" placeholder="Max price" name="max" value="{{ max }}" style="width:40%">
-            <input type="submit" hidden>
+            <button type="submit">Apply Filters</button>
         </form>
         <a href="{% url 'lobby' %}" class="sidebar-link">Messages</a>
     </div>

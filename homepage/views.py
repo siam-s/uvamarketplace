@@ -6,22 +6,36 @@ def index(request):
     if (request.user.is_authenticated):
         return redirect('marketplace_dashboard')
     return render(request, 'public.html')
+
 def marketplace_dashboard(request):
     all_listings = Listing.objects.all().order_by('-created_at') 
-    search_query = request.GET.get('q', None)
-    min = request.GET.get('min', None)
-    max = request.GET.get('max', None)
+    search_query = request.GET.get('q', '').strip()
+    min_price = request.GET.get('min', '').strip()
+    max_price = request.GET.get('max', '').strip()
 
-
-    if search_query: all_listings = all_listings.filter(title__icontains=search_query)
-    if min: all_listings = all_listings.filter(price__gte=min)
-    if max: all_listings = all_listings.filter(price__lte=max)
+    # Only filter if search query has actual content
+    if search_query:
+        all_listings = all_listings.filter(title__icontains=search_query)
+    
+    # Only filter if min price is provided and not empty
+    if min_price:
+        try:
+            all_listings = all_listings.filter(price__gte=float(min_price))
+        except (ValueError, TypeError):
+            pass  # Invalid number, skip filter
+    
+    # Only filter if max price is provided and not empty
+    if max_price:
+        try:
+            all_listings = all_listings.filter(price__lte=float(max_price))
+        except (ValueError, TypeError):
+            pass  # Invalid number, skip filter
     
     context = {
         'listings': all_listings,
         'search_query': search_query,
-        'min': min,
-        'max': max
+        'min': min_price,
+        'max': max_price
     }
     
     return render(request, 'dashboard.html', context)
