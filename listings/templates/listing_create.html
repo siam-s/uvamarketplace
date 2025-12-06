@@ -1,6 +1,6 @@
 {% load static %}
 
-{% block title %}{% if object %}Update Listing{% else %}Create A New Listing{% endif %}{% endblock %}
+{% block title %}{% if object %}Update Listing{% else %}{% endif %}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -25,6 +25,13 @@
         background: #f8fafc;
         border-radius: 12px;
         border: 1px solid #e5e7eb;
+    }
+
+    .form-container h2 {
+        font-size: 1.3rem;
+        margin-top: 20px;
+        margin-bottom: 15px;
+        color: #1f2937;
     }
 
     /* Styling for Django's auto-generated form fields (p tags) */
@@ -82,6 +89,61 @@
         font-weight: 600;
         margin-left: 10px;
     }
+
+    .btn-secondary:hover {
+        background-color: #4b5563;
+    }
+
+    /* Category management styles */
+    .category-section {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        margin-bottom: 20px;
+    }
+
+    .helper-text {
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin-top: 5px;
+        font-style: italic;
+    }
+
+    #new-category-input {
+        display: none;
+        margin-top: 10px;
+    }
+
+    #new-category-input.show {
+        display: block;
+    }
+
+    .btn-small {
+        display: inline-block;
+        padding: 6px 12px;
+        background-color: #10b981;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-top: 8px;
+    }
+
+    .btn-small:hover {
+        background-color: #059669;
+    }
+
+    .btn-cancel-small {
+        background-color: #ef4444;
+        margin-left: 8px;
+    }
+
+    .btn-cancel-small:hover {
+        background-color: #dc2626;
+    }
 </style>
 {% endblock %}
 
@@ -99,9 +161,44 @@
             {% for field in form %}
                 <p>
                     {{ field.label_tag }}
-                    {{ field }}
+                    {% if field.name == 'price' %}
+                        <!-- Override price field to enforce non-negative validation -->
+                        <input type="number" 
+                               name="{{ field.name }}" 
+                               id="id_{{ field.name }}"
+                               value="{{ field.value|default:'' }}"
+                               step="0.01" 
+                               min="0"
+                               required
+                               style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #d1d5db; margin-top: 5px;">
+                        <span class="helper-text">Price must be $0 or greater</span>
+                    {% elif field.name == 'category' %}
+                        <!-- Enhanced category field with custom option -->
+                        <div class="category-section">
+                            {{ field }}
+                            <span class="helper-text">Select a category or create your own</span>
+                            <div>
+                                <button type="button" class="btn-small" onclick="showNewCategoryInput()">+ Create New Category</button>
+                            </div>
+                            <div id="new-category-input">
+                                <input type="text" 
+                                       id="new-category-name" 
+                                       placeholder="Enter new category name"
+                                       style="width: calc(100% - 22px); margin-top: 10px;">
+                                <div style="margin-top: 8px;">
+                                    <button type="button" class="btn-small" onclick="addNewCategory()">Add</button>
+                                    <button type="button" class="btn-small btn-cancel-small" onclick="hideNewCategoryInput()">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        {{ field }}
+                    {% endif %}
                     {% if field.errors %}
                         <small class="text-danger" style="color: red;">{{ field.errors }}</small>
+                    {% endif %}
+                    {% if field.help_text %}
+                        <small class="helper-text">{{ field.help_text }}</small>
                     {% endif %}
                 </p>
             {% endfor %}
@@ -111,10 +208,12 @@
             <p>
                 <label for="media_files">Images (multiple allowed)</label>
                 <input type="file" name="media_files" id="media_files" multiple accept="image/*">
+                <span class="helper-text">You can select multiple images at once (JPG, PNG, GIF)</span>
             </p>
             <p>
                 <label for="video_file">Optional Video (single)</label>
                 <input type="file" name="video_file" id="video_file" accept="video/*">
+                <span class="helper-text">Optional: Add a video to showcase your item (MP4, MOV, AVI)</span>
             </p>
 
             <button type="submit" class="btn-primary">
@@ -124,4 +223,66 @@
         </form>
     </div>
 </div>
+
+<script>
+    // Additional client-side validation for price
+    document.addEventListener('DOMContentLoaded', function() {
+        const priceInput = document.querySelector('input[name="price"]');
+        if (priceInput) {
+            priceInput.addEventListener('input', function() {
+                if (parseFloat(this.value) < 0) {
+                    this.value = 0;
+                }
+            });
+        }
+    });
+
+    // Show new category input
+    function showNewCategoryInput() {
+        document.getElementById('new-category-input').classList.add('show');
+    }
+
+    // Hide new category input
+    function hideNewCategoryInput() {
+        document.getElementById('new-category-input').classList.remove('show');
+        document.getElementById('new-category-name').value = '';
+    }
+
+    // Add new category to dropdown
+    function addNewCategory() {
+        const input = document.getElementById('new-category-name');
+        const categoryName = input.value.trim();
+        
+        if (!categoryName) {
+            alert('Please enter a category name');
+            return;
+        }
+
+        // Get the category select element
+        const categorySelect = document.querySelector('select[name="category"]');
+        
+        // Check if category already exists
+        const existingOptions = Array.from(categorySelect.options);
+        const exists = existingOptions.some(option => 
+            option.text.toLowerCase() === categoryName.toLowerCase()
+        );
+        
+        if (exists) {
+            alert('This category already exists!');
+            return;
+        }
+
+        // Create new option and add to select
+        const newOption = document.createElement('option');
+        newOption.value = 'new:' + categoryName; // Prefix with 'new:' to identify it as a new category
+        newOption.text = categoryName;
+        newOption.selected = true;
+        categorySelect.add(newOption);
+
+        // Hide the input and clear it
+        hideNewCategoryInput();
+        
+        alert('New category "' + categoryName + '" will be created when you submit the form');
+    }
+</script>
 {% endblock %}
