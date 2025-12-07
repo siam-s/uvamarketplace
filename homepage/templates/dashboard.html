@@ -46,20 +46,36 @@
         margin-bottom: 20px;
     }
 
-    .sidebar button[type="submit"] {
+    /* Shared action button styles: Apply and Clear match exactly */
+    .sidebar .action-btn {
+        display: block;
         width: 90%;
         padding: 10px;
-        background: #2563eb;
         color: white;
         border: none;
         border-radius: 8px;
         font-weight: 500;
         cursor: pointer;
         margin-top: 10px;
+        text-align: center;
+        box-sizing: border-box;
     }
 
-    .sidebar button[type="submit"]:hover {
+    /* Specific colors for each action */
+    .sidebar button.action-btn {
+        background: #2563eb;
+    }
+
+    .sidebar button.action-btn:hover {
         background: #1d4ed8;
+    }
+
+    .sidebar a.btn-clear.action-btn {
+        background: #ef4444;
+    }
+
+    .sidebar a.btn-clear.action-btn:hover {
+        background: #dc2626;
     }
 
     /* MAIN CONTENT */
@@ -169,8 +185,9 @@
             <h3>Price Range</h3>
             <input type="number" step="0.01" min="0" placeholder="Min price" name="min" value="{{ min }}" style="width:40%">
             <input type="number" step="0.01" min="0" placeholder="Max price" name="max" value="{{ max }}" style="width:40%">
-            <button type="submit">Apply Filters</button>
+            <button type="submit" class="action-btn">Apply Filters</button>
         </form>
+        <a href="{% url 'marketplace_dashboard' %}" class="btn-clear action-btn">Clear All Filters</a>
         <a href="{% url 'lobby' %}" class="sidebar-link">Messages</a>
     </div>
 
