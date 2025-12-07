@@ -6,6 +6,8 @@ from django.contrib.auth.models import User
 from moderation.models import Mute
 from datetime import datetime, timezone
 from .models import ChatRoom, Message
+from django.views.decorators.http import require_POST
+from django.http import JsonResponse
 
 # Create your views here.
 
@@ -82,3 +84,23 @@ def create_group_chat(request):
     else:
         all_users = User.objects.exclude(id=request.user.id)
         return render(request, "create_group_chat.html", {'all_users': all_users})
+    
+@login_required
+@require_POST
+def leave_chat(request, room_name):
+    try:
+        # Changed from Room to ChatRoom
+        room = ChatRoom.objects.get(name=room_name)
+        
+        # Remove user from room members
+        room.members.remove(request.user)
+        
+        # If room is now empty, delete it
+        if room.members.count() == 0:
+            room.delete()
+        
+        return JsonResponse({'success': True})
+    except ChatRoom.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Room not found'}, status=404)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)

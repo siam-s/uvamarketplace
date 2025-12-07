@@ -8,4 +8,5 @@ urlpatterns = [
     path('room/<str:room_name>/', views.room, name='room'),
     path('create-group/', views.create_group_chat, name='create_group_chat'),
     path('private/<str:username>/', views.start_private_chat, name='private_chat'),
+    path('room/<str:room_name>/leave/', views.leave_chat, name='leave_chat'),
 ]
