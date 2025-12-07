@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from django.http import HttpResponse
-from listings.models import Listing
+from listings.models import Listing, Category  # Added Category import
+
 
 def index(request):
     if (request.user.is_authenticated):
@@ -12,10 +13,22 @@ def marketplace_dashboard(request):
     search_query = request.GET.get('q', '').strip()
     min_price = request.GET.get('min', '').strip()
     max_price = request.GET.get('max', '').strip()
+    # Allow multiple categories to be selected; getlist returns a list of values
+    selected_categories = request.GET.getlist('category')
 
     # Only filter if search query has actual content
     if search_query:
         all_listings = all_listings.filter(title__icontains=search_query)
+
+    # Filter by category (support multiple selection)
+    if selected_categories:
+        # filter out empty values and convert to ints
+        try:
+            category_ids = [int(c) for c in selected_categories if str(c).strip() != '']
+            if category_ids:
+                all_listings = all_listings.filter(category_id__in=category_ids)
+        except (ValueError, TypeError):
+            pass
     
     # Only filter if min price is provided and not empty
     if min_price:
@@ -30,12 +43,17 @@ def marketplace_dashboard(request):
             all_listings = all_listings.filter(price__lte=float(max_price))
         except (ValueError, TypeError):
             pass  # Invalid number, skip filter
+
+    # Get all categories for the dropdown
+    categories = Category.objects.all().order_by('name')
     
     context = {
         'listings': all_listings,
         'search_query': search_query,
         'min': min_price,
-        'max': max_price
+        'max': max_price,  # Added missing comma
+        'selected_category': selected_categories,
+        'categories': categories,
     }
     
     return render(request, 'dashboard.html', context)
