@@ -162,6 +162,39 @@
     .sidebar-link:hover {
         text-decoration: underline;
     }
+    /* HEADER */
+    header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 24px;
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+    }
+
+    header h1 { margin: 0; font-size: 1.25rem; }
+
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+
+    .header-btn {
+        background: #2563eb;
+        color: #ffffff;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .header-btn:hover { background: #1d4ed8; }
+
+    @media (max-width: 700px) {
+        .header-actions { gap: 6px; }
+        .header-btn { padding: 6px 10px; font-size: 0.95rem; }
+    }
     </style>
 </head>
 <body>
@@ -170,9 +203,14 @@
     <a href="{% url 'homepage' %}">
         <h1>UVAMarket</h1>
       </a>
-        <a href="{% url 'profile_by_username' user.username %}">
-            <button>Profile</button>
+    <div class="header-actions">
+        <a href="{% url 'lobby' %}">
+            <button class="header-btn messages-btn">Messages</button>
         </a>
+        <a href="{% url 'profile_by_username' user.username %}">
+            <button class="header-btn profile-btn">Profile</button>
+        </a>
+    </div>
 </header>
 
 <div class="dashboard-wrapper">
@@ -188,7 +226,6 @@
             <button type="submit" class="action-btn">Apply Filters</button>
         </form>
         <a href="{% url 'marketplace_dashboard' %}" class="btn-clear action-btn">Clear All Filters</a>
-        <a href="{% url 'lobby' %}" class="sidebar-link">Messages</a>
     </div>
 
     <!-- MAIN -->
