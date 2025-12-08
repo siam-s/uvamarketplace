@@ -2,15 +2,19 @@ import json
 import re
 from channels.generic.websocket import AsyncWebsocketConsumer
 from .models import Message
+from urllib.parse import unquote
 
 class ChatConsumer(AsyncWebsocketConsumer):
     async def connect(self):
         from .models import ChatRoom
-        self.room_name = self.scope['url_route']['kwargs']['room_name']
         
-        # SANITIZE the room name - remove spaces and special characters
+        # Get and decode the URL-encoded room name
+        encoded_room_name = self.scope['url_route']['kwargs']['room_name']
+        self.room_name = unquote(encoded_room_name)
+        
+        # Create a sanitized group name for Channels (alphanumeric only)
         sanitized_name = re.sub(r'[^a-zA-Z0-9_.-]', '_', self.room_name)
-        self.room_group_name = f'chat_{sanitized_name}'
+        self.room_group_name = f'chat_{sanitized_name}'  # <-- THIS WAS MISSING
         
         user = self.scope["user"]
 
@@ -23,6 +27,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         except ChatRoom.DoesNotExist:
             await self.close()
             return
+            
         # Join room group
         await self.channel_layer.group_add(
             self.room_group_name,

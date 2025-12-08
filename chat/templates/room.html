@@ -702,8 +702,9 @@
 
     // Setup WebSocket connection
     const protocol = window.location.protocol === "https:" ? "wss://" : "ws://";
+    const encodedRoomName = encodeURIComponent(roomName);
     const chatSocket = new WebSocket(
-        protocol + window.location.host + '/ws/chat/' + roomName + '/'
+    protocol + window.location.host + '/ws/chat/' + encodedRoomName + '/'
     );
 
     // WebSocket event handlers

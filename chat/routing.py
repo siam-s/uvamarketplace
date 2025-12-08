@@ -1,8 +1,8 @@
 # THIS HANDLES ALL THE ROUTING FOR CHAT WEBSOCKET CONNECTIONS
 
-from django.urls import path
+from django.urls import path, re_path
 from . import consumers
 
 websocket_urlpatterns = [
-    path(r'ws/chat/<str:room_name>/', consumers.ChatConsumer.as_asgi()),
+    re_path(r'ws/chat/(?P<room_name>[^/]+)/$', consumers.ChatConsumer.as_asgi()),
 ]
