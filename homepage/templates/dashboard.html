@@ -30,20 +30,170 @@
         background: #f8fafc;
         border-right: 1px solid #e5e7eb;
         height: 100%;
+        overflow-y: auto;
     }
 
     .sidebar h3 {
         font-size: 1rem;
         font-weight: 600;
         margin-bottom: 6px;
+        margin-top: 20px;
     }
 
-    .sidebar input {
+    .sidebar h3:first-of-type {
+        margin-top: 0;
+    }
+
+    .sidebar input[type="text"],
+    .sidebar input[type="number"] {
         width: 100%;
         padding: 10px;
         border-radius: 8px;
         border: 1px solid #d1d5db;
         margin-bottom: 20px;
+    }
+
+    .sidebar select {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        margin-bottom: 10px;
+        background: white;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .sidebar select[multiple] {
+        min-height: 150px;
+        padding: 5px;
+    }
+
+    .sidebar select:focus {
+        outline: none;
+        border-color: #2563eb;
+    }
+
+    .sidebar select option {
+        padding: 8px;
+        border-radius: 4px;
+        margin: 2px 0;
+    }
+
+    .sidebar select option:checked {
+        background: #2563eb;
+        color: white;
+    }
+
+    /* Category Checkboxes */
+    .category-checkboxes {
+        max-height: 250px;
+        overflow-y: auto;
+        background: white;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 8px;
+        margin-bottom: 20px;
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        padding: 10px 12px;
+        cursor: pointer;
+        border-radius: 6px;
+        transition: all 0.15s;
+        margin-bottom: 4px;
+        border: 1px solid transparent;
+    }
+
+    .checkbox-label:hover {
+        background: #f3f4f6;
+        border-color: #e5e7eb;
+    }
+
+    .checkbox-label:has(input:checked) {
+        background: #eff6ff;
+        border-color: #2563eb;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        margin: 0;
+        margin-right: 12px;
+        accent-color: #2563eb;
+        flex-shrink: 0;
+    }
+
+    .checkbox-text {
+        font-size: 0.875rem;
+        color: #374151;
+        user-select: none;
+        font-weight: 500;
+    }
+
+    .checkbox-label:has(input:checked) .checkbox-text {
+        color: #2563eb;
+        font-weight: 600;
+    }
+
+    .category-checkboxes::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .category-checkboxes::-webkit-scrollbar-track {
+        background: #f9fafb;
+        border-radius: 4px;
+    }
+
+    .category-checkboxes::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 4px;
+    }
+
+    .category-checkboxes::-webkit-scrollbar-thumb:hover {
+        background: #9ca3af;
+    }
+
+    .helper-text-small {
+        font-size: 0.75rem;
+        color: #6b7280;
+        margin-bottom: 20px;
+        font-style: italic;
+    }
+
+    /* Shared action button styles: Apply and Clear match exactly */
+    .sidebar .action-btn {
+        display: block;
+        width: 90%;
+        padding: 10px;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 500;
+        cursor: pointer;
+        margin-top: 10px;
+        text-align: center;
+        box-sizing: border-box;
+    }
+
+    /* Specific colors for each action */
+    .sidebar button.action-btn {
+        background: #2563eb;
+    }
+
+    .sidebar button.action-btn:hover {
+        background: #1d4ed8;
+    }
+
+    .sidebar a.btn-clear.action-btn {
+        background: #ef4444;
+    }
+
+    .sidebar a.btn-clear.action-btn:hover {
+        background: #dc2626;
     }
 
     /* MAIN CONTENT */
@@ -130,6 +280,68 @@
     .sidebar-link:hover {
         text-decoration: underline;
     }
+
+    /* Active filter indicator */
+    .filter-active {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: #10b981;
+        border-radius: 50%;
+        margin-left: 6px;
+    }
+
+    /* HEADER */
+    header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 24px;
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+    }
+
+    header h1 { margin: 0; font-size: 1.25rem; }
+
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+
+    .header-btn {
+        background: #2563eb;
+        color: #ffffff;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .header-btn:hover { background: #1d4ed8; }
+
+    @media (max-width: 700px) {
+        .header-actions { gap: 6px; }
+        .header-btn { padding: 6px 10px; font-size: 0.95rem; }
+    }
+
+    /* Scrollbar for sidebar */
+    .sidebar::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 3px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb:hover {
+        background: #9ca3af;
+    }
     </style>
 </head>
 <body>
@@ -138,9 +350,14 @@
     <a href="{% url 'homepage' %}">
         <h1>UVAMarket</h1>
       </a>
-        <a href="{% url 'profile_by_username' user.username %}">
-            <button>Profile</button>
+    <div class="header-actions">
+        <a href="{% url 'lobby' %}">
+            <button class="header-btn messages-btn">Messages</button>
         </a>
+        <a href="{% url 'profile_by_username' user.username %}">
+            <button class="header-btn profile-btn">Profile</button>
+        </a>
+    </div>
 </header>
 
 <div class="dashboard-wrapper">
@@ -148,14 +365,27 @@
     <!-- SIDEBAR -->
     <div class="sidebar">       
         <form method="GET" action="">
-            <h3>Search</h3> 
+            <h3>Search{% if search_query %}<span class="filter-active"></span>{% endif %}</h3> 
             <input type="text" placeholder="Search items..." name="q" value="{{ search_query }}" style="width:90%">
-            <h3>Price Range</h3>
+            
+            <h3>Categories{% if selected_categories %}<span class="filter-active"></span>{% endif %}</h3>
+            <div class="category-checkboxes">
+                {% for category in categories %}
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="category" value="{{ category.id }}" 
+                               {% if category.id|stringformat:"s" in selected_categories %}checked{% endif %}>
+                        <span class="checkbox-text">{{ category.name }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+            
+            <h3>Price Range{% if min or max %}<span class="filter-active"></span>{% endif %}</h3>
             <input type="number" step="0.01" min="0" placeholder="Min price" name="min" value="{{ min }}" style="width:40%">
             <input type="number" step="0.01" min="0" placeholder="Max price" name="max" value="{{ max }}" style="width:40%">
-            <input type="submit" hidden>
+            
+            <button type="submit" class="action-btn">Apply Filters</button>
         </form>
-        <a href="{% url 'lobby' %}" class="sidebar-link">Messages</a>
+        <a href="{% url 'marketplace_dashboard' %}" class="btn-clear action-btn">Clear All Filters</a>
     </div>
 
     <!-- MAIN -->
@@ -166,6 +396,9 @@
         <h1>Marketplace</h1>
         <p class="sub">
             {{ listings|length }} item{{ listings|length|pluralize }} available
+            {% if search_query or selected_categories or min or max %}
+                <span style="color: #2563eb; font-weight: 500;"> • Filters active</span>
+            {% endif %}
         </p>
 
         <div class="listings-grid">
