@@ -1,7 +1,7 @@
 # THIS HANDLES ALL THE ROUTING FOR CHAT WEBSOCKET CONNECTIONS
 
 from django.urls import path, re_path
-from . import views, re_path
+from . import views
 from . import consumers
 
 websocket_urlpatterns = [
