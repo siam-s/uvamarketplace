@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import TemplateView
 from django.contrib.auth.views import LogoutView
+from profilepage import views
 
 urlpatterns = [
     path('', include('homepage.urls')), # homepage
@@ -30,5 +31,5 @@ urlpatterns = [
     path('mod/', include("moderation.urls")), # moderation app
     path('verify/', include("verification.urls")), # verification app
     path('listings/', include("listings.urls")), # listings app
-
+    path('profile/<str:username>/', views.UserProfileView.as_view(), name='profile'),
 ]

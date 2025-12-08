@@ -26,7 +26,7 @@ def marketplace_dashboard(request):
         try:
             category_ids = [int(c) for c in selected_categories if str(c).strip() != '']
             if category_ids:
-                all_listings = all_listings.filter(category_id__in=category_ids)
+                all_listings = all_listings.filter(categories__id__in=category_ids)
         except (ValueError, TypeError):
             pass
     
