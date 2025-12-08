@@ -463,6 +463,7 @@
 
   <script>
     const roomName = "{{ room.name }}";
+    const uniqueId = "{{ room.unique_id }}";
     const chatLog = document.querySelector('#chat-log');
     const messageInput = document.querySelector('#chat-message-input');
     const submitButton = document.querySelector('#chat-message-submit');
@@ -485,9 +486,7 @@
 
     // Setup WebSocket connection
     const protocol = window.location.protocol === "https:" ? "wss://" : "ws://";
-    const chatSocket = new WebSocket(
-        protocol + window.location.host + '/ws/chat/' + roomName + '/'
-    );
+    const chatSocket = new WebSocket(protocol + window.location.host + '/ws/chat/' + uniqueId + '/');
 
     // WebSocket event handlers
     chatSocket.onopen = function(e) {

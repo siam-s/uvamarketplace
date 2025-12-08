@@ -279,6 +279,18 @@
           grid-template-columns: 1fr;
         }
       }
+      .notif-wrapper { position: relative; margin-right: 15px; }
+      #notification-badge {
+          background: #ef4444; color: white; border-radius: 50%;
+          padding: 2px 6px; font-size: 11px; position: absolute; top: -5px; right: -5px;
+      }
+      #notification-list {
+          display: none; position: absolute; right: 0; top: 40px;
+          background: white; border: 1px solid #e5e7eb; width: 280px;
+          box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-radius: 8px; z-index: 50;
+      }
+      .notif-item { padding: 12px; border-bottom: 1px solid #f3f4f6; font-size: 14px; }
+      .notif-item:hover { background: var(--uva-light); }
     </style>
   </head>
 
@@ -318,7 +330,8 @@
 
         <div class="chat-grid">
             {% for data in rooms %}
-                {% if data.room.is_group %} <a href="{% url 'room' room_name=data.room.name %}" class="chat-card">
+                {% if data.room.is_group %} 
+                    <a href="{% url 'room' data.room.unique_id %}" class="chat-card">
                         <div class="chat-icon">#</div>
                         <div class="chat-info">
                             <div class="chat-name">{{ data.display_name }}</div>
@@ -341,17 +354,18 @@
 
         <h4>Existing Chats:</h4>
         <div class="chat-grid">
-            {% for data in rooms %}
-                {% if not data.room.is_group %} <a href="{% url 'room' room_name=data.room.name %}" class="chat-card chat-user-btn">
-                        <div class="chat-icon">👤</div>
-                        <div class="chat-info">
-                            <div class="chat-name">{{ data.display_name }}</div>
-                            <div class="chat-type">Private Chat</div>
-                        </div>
-                    </a>
-                {% endif %}
-            {% endfor %}
-        </div>
+    {% for data in rooms %}
+        {% if not data.room.is_group %} 
+            <a href="{% url 'room' data.room.unique_id %}" class="chat-card chat-user-btn">
+                <div class="chat-icon">👤</div>
+                <div class="chat-info">
+                    <div class="chat-name">{{ data.display_name }}</div>
+                    <div class="chat-type">Private Chat</div>
+                </div>
+            </a>
+        {% endif %}
+    {% endfor %}
+</div>
 
         <h4 style="margin-top: 20px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Start New Chat:</h4>
         {% for u in all_users %}
@@ -380,3 +394,47 @@
     </main>
   </body>
 </html>
+
+<script>
+    document.getElementById('notification-trigger').addEventListener('click', function() {
+        const list = document.getElementById('notification-list');
+        list.style.display = list.style.display === 'none' ? 'block' : 'none';
+    });
+
+
+    const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+    const notificationSocket = new WebSocket(
+        protocol + window.location.host + '/ws/notifications/'
+    );
+
+    notificationSocket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        console.log("Notification received:", data);
+
+
+        const badge = document.getElementById('notification-badge');
+        badge.innerText = data.unread_count;
+        badge.style.display = 'inline-block'; 
+
+        const newNotifHtml = `
+            <div class="notif-item" style="padding: 10px; border-bottom: 1px solid #eee; background-color: #f0f8ff;">
+                <a href="/notifications/read/${data.notification_id}/" style="text-decoration: none; color: black;">
+                    <small>Just now</small><br>
+                    <strong>${data.actor_name}</strong> ${data.message}
+                </a>
+            </div>
+        `;
+
+
+        const list = document.getElementById('notification-list');
+        const noMsg = document.getElementById('no-notif-msg');
+        if (noMsg) noMsg.remove(); 
+        
+        list.insertAdjacentHTML('afterbegin', newNotifHtml);
+        
+    };
+
+    notificationSocket.onclose = function(e) {
+        console.error('Notification socket closed unexpectedly');
+    };
+</script>

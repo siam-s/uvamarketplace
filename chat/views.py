@@ -5,7 +5,7 @@ from .models import ChatRoom
 from django.contrib.auth.models import User
 from moderation.models import Mute
 from datetime import datetime, timezone
-from .models import ChatRoom, Message
+from .models import ChatRoom, Message, Notification
 
 # Create your views here.
 
@@ -33,8 +33,8 @@ def lobby(request: HttpRequest) -> HttpResponse:
     return render(request, "lobby.html", {'rooms': rooms_data, 'all_users': all_users, 'user': request.user})
 
 @login_required
-def room(request: HttpRequest, room_name: str) -> HttpResponse:
-    room = get_object_or_404(ChatRoom, name=room_name, members = request.user)
+def room(request: HttpRequest, unique_id: str) -> HttpResponse:
+    room = get_object_or_404(ChatRoom, unique_id=unique_id, members=request.user)
     mutes = Mute.objects.filter(end_time__gt=datetime.now(timezone.utc)).filter(user=request.user)
     is_muted = mutes.count() > 0
     
@@ -44,14 +44,12 @@ def room(request: HttpRequest, room_name: str) -> HttpResponse:
     if not room.is_group and room.name.startswith('pm_'):
         other_users = room.members.exclude(id=request.user.id)
         if other_users.exists():
-            other_user = other_users.first()
-            display_title = other_user.username       
-    elif room.is_group:
-        display_title = room.name
+            display_title = other_users.first().username 
+            
     return render(request, "room.html", {
         'room': room, 
         'is_muted': is_muted,
-        'messages': messages,  # Add this
+        'messages': messages,
         'display_title': display_title,
     })
 
@@ -61,7 +59,7 @@ def start_private_chat(request, username):
     room_name = f"pm_{min(request.user.id, other_user.id)}_{max(request.user.id, other_user.id)}"
     room, created = ChatRoom.objects.get_or_create(name=room_name, is_group=False)
     room.members.add(request.user, other_user)
-    return redirect('room', room_name=room.name)
+    return redirect('room', unique_id=room.unique_id)
 
 @login_required
 def ban_user(request, username):
@@ -78,7 +76,14 @@ def create_group_chat(request):
         members = User.objects.filter(id__in=member_ids)
         group_room = ChatRoom.objects.create(name=group_name, is_group=True)
         group_room.members.add(request.user, *members)
-        return redirect('room', room_name=group_room.name)
+        return redirect('room', unique_id=group_room.unique_id)
     else:
         all_users = User.objects.exclude(id=request.user.id)
         return render(request, "create_group_chat.html", {'all_users': all_users})
+
+@login_required
+def mark_and_redirect(request, notification_id):
+    notification = get_object_or_404(Notification, id=notification_id, recipient=request.user)
+    notification.is_read = True
+    notification.save()
+    return redirect(notification.target_link)
