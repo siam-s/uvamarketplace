@@ -1,16 +1,15 @@
 {% load static %}
 
-{% block title %}{% if object %}Update Listing{% else %}{% endif %}{% endblock %}
+{% block title %}{% endblock %}
 
 {% block extra_css %}
 <style>
     a { text-decoration: none; color: inherit; }
 
     .main-content {
-        /* Adjust flex properties to remove sidebar space */
         width: 100%;
-        max-width: 800px; /* Constrain width for better form readability */
-        margin: 0 auto;  /* Center the content */
+        max-width: 800px;
+        margin: 0 auto;
         padding: 32px 40px;
     }
 
@@ -19,7 +18,6 @@
         margin-bottom: 20px;
     }
 
-    /* Form Specific Styling (using dashboard styles for inputs) */
     .form-container {
         padding: 30px;
         background: #f8fafc;
@@ -34,12 +32,10 @@
         color: #1f2937;
     }
 
-    /* Styling for Django's auto-generated form fields (p tags) */
     .form-container p {
         margin-bottom: 20px;
     }
 
-    /* Styling for all form controls (input, textarea, select) */
     .form-container input[type="text"],
     .form-container input[type="number"],
     .form-container textarea,
@@ -48,18 +44,16 @@
         padding: 10px;
         border-radius: 8px;
         border: 1px solid #d1d5db;
-        margin-top: 5px; /* Space between label and input */
-        box-sizing: border-box; /* Include padding in width calculation */
+        margin-top: 5px;
+        box-sizing: border-box;
     }
 
-    /* Better styling for the file input */
     .form-container input[type="file"] {
         border: none;
         padding: 0;
         margin-top: 10px;
     }
 
-    /* Styling for button (using a generic class since you didn't provide one) */
     .btn-primary {
         display: inline-block;
         padding: 10px 20px;
@@ -94,7 +88,7 @@
         background-color: #4b5563;
     }
 
-    /* Category management styles */
+    /* Category section styles */
     .category-section {
         background: white;
         padding: 15px;
@@ -108,20 +102,75 @@
         color: #6b7280;
         margin-top: 5px;
         font-style: italic;
+        display: block;
     }
 
-    #new-category-input {
-        display: none;
+    /* Scrollable category list */
+    .category-list-container {
+        max-height: 250px;
+        overflow-y: auto;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 12px;
+        background: white;
+        margin-top: 8px;
+    }
+
+    .category-option {
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        border: 1px solid transparent;
+    }
+
+    .category-option:hover {
+        background-color: #f3f4f6;
+    }
+
+    .category-option.selected {
+        background-color: #dbeafe;
+        border: 1px solid #2563eb;
+    }
+
+    .category-option input[type="checkbox"] {
+        margin-right: 10px;
+        cursor: pointer;
+        width: 18px;
+        height: 18px;
+    }
+
+    .category-option label {
+        cursor: pointer;
+        margin: 0;
+        flex: 1;
+        user-select: none;
+    }
+
+    /* Custom category input */
+    .custom-category-container {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .custom-category-input {
+        display: flex;
+        gap: 10px;
         margin-top: 10px;
     }
 
-    #new-category-input.show {
-        display: block;
+    .custom-category-input input[type="text"] {
+        flex: 1;
+        margin-top: 0;
     }
 
     .btn-small {
         display: inline-block;
-        padding: 6px 12px;
+        padding: 8px 16px;
         background-color: #10b981;
         color: white;
         border: none;
@@ -129,20 +178,44 @@
         cursor: pointer;
         font-size: 0.875rem;
         font-weight: 500;
-        margin-top: 8px;
+        white-space: nowrap;
     }
 
     .btn-small:hover {
         background-color: #059669;
     }
 
-    .btn-cancel-small {
-        background-color: #ef4444;
-        margin-left: 8px;
+    .selected-categories-display {
+        margin-top: 12px;
+        padding: 12px;
+        background-color: #f0f9ff;
+        border: 1px solid #bae6fd;
+        border-radius: 6px;
     }
 
-    .btn-cancel-small:hover {
-        background-color: #dc2626;
+    .selected-categories-display .label {
+        font-weight: 600;
+        color: #0369a1;
+        margin-bottom: 6px;
+    }
+
+    .selected-category-tag {
+        display: inline-block;
+        padding: 4px 10px;
+        margin: 4px 4px 4px 0;
+        background-color: #2563eb;
+        color: white;
+        border-radius: 4px;
+        font-size: 0.875rem;
+    }
+
+    .custom-tag {
+        background-color: #10b981;
+    }
+
+    /* Hide the original checkbox field */
+    #id_categories {
+        display: none;
     }
 </style>
 {% endblock %}
@@ -150,7 +223,7 @@
 
 {% block content %}
 <div class="main-content">
-    <h1>{% if object %}Update Listing{% else %}Create A New Listing{% endif %}</h1>
+    <h1>Create A New Listing</h1>
     
     <div class="form-container">
         <form method="post" enctype="multipart/form-data">
@@ -162,7 +235,6 @@
                 <p>
                     {{ field.label_tag }}
                     {% if field.name == 'price' %}
-                        <!-- Override price field to enforce non-negative validation -->
                         <input type="number" 
                                name="{{ field.name }}" 
                                id="id_{{ field.name }}"
@@ -172,23 +244,48 @@
                                required
                                style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #d1d5db; margin-top: 5px;">
                         <span class="helper-text">Price must be $0 or greater</span>
-                    {% elif field.name == 'category' %}
-                        <!-- Enhanced category field with custom option -->
+                    {% elif field.name == 'categories' %}
+                        <!-- Custom categories selection with scrollable list -->
                         <div class="category-section">
-                            {{ field }}
-                            <span class="helper-text">Select a category or create your own</span>
-                            <div>
-                                <button type="button" class="btn-small" onclick="showNewCategoryInput()">+ Create New Category</button>
+                            <!-- Hide the original checkbox field -->
+                            <div style="display: none;">
+                                {{ field }}
                             </div>
-                            <div id="new-category-input">
-                                <input type="text" 
-                                       id="new-category-name" 
-                                       placeholder="Enter new category name"
-                                       style="width: calc(100% - 22px); margin-top: 10px;">
-                                <div style="margin-top: 8px;">
-                                    <button type="button" class="btn-small" onclick="addNewCategory()">Add</button>
-                                    <button type="button" class="btn-small btn-cancel-small" onclick="hideNewCategoryInput()">Cancel</button>
+                            
+                            <span class="helper-text">Select one or more categories, or add your own below</span>
+                            
+                            <!-- Scrollable category list -->
+                            <div class="category-list-container" id="categoryList">
+                                {% for choice in field.field.queryset %}
+                                    <div class="category-option" data-category-id="{{ choice.id }}">
+                                        <input type="checkbox" 
+                                               name="categories" 
+                                               value="{{ choice.id }}" 
+                                               id="cat_{{ choice.id }}"
+                                               {% if choice.id in field.value %}checked{% endif %}>
+                                        <label for="cat_{{ choice.id }}">{{ choice.name }}</label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Custom category input -->
+                            <div class="custom-category-container">
+                                <strong style="font-size: 0.9rem;">Can't find your category?</strong>
+                                <span class="helper-text" style="margin-top: 2px; margin-bottom: 8px;">Add custom categories (they won't be saved to the database)</span>
+                                <div class="custom-category-input">
+                                    <input type="text" 
+                                           id="customCategoryInput" 
+                                           placeholder="Enter category name">
+                                    <button type="button" class="btn-small" onclick="addCustomCategory()">Add Custom</button>
                                 </div>
+                                <!-- Hidden input for custom categories -->
+                                <input type="hidden" id="customCategoriesField" name="custom_categories" value="">
+                            </div>
+
+                            <!-- Display selected categories -->
+                            <div id="selectedCategoriesDisplay" class="selected-categories-display" style="display: none;">
+                                <div class="label">Selected Categories:</div>
+                                <div id="selectedCategoriesTags"></div>
                             </div>
                         </div>
                     {% else %}
@@ -216,16 +313,16 @@
                 <span class="helper-text">Optional: Add a video to showcase your item (MP4, MOV, AVI)</span>
             </p>
 
-            <button type="submit" class="btn-primary">
-                {% if object %}Update Listing{% else %}Post Listing{% endif %}
-            </button>
+            <button type="submit" class="btn-primary">Post Listing</button>
             <a href="{% url 'marketplace_dashboard' %}" class="btn-secondary">Cancel</a>
         </form>
     </div>
 </div>
 
 <script>
-    // Additional client-side validation for price
+    let customCategories = [];
+
+    // Price validation
     document.addEventListener('DOMContentLoaded', function() {
         const priceInput = document.querySelector('input[name="price"]');
         if (priceInput) {
@@ -235,54 +332,115 @@
                 }
             });
         }
+
+        // Initialize category selection
+        initializeCategorySelection();
     });
 
-    // Show new category input
-    function showNewCategoryInput() {
-        document.getElementById('new-category-input').classList.add('show');
-    }
-
-    // Hide new category input
-    function hideNewCategoryInput() {
-        document.getElementById('new-category-input').classList.remove('show');
-        document.getElementById('new-category-name').value = '';
-    }
-
-    // Add new category to dropdown
-    function addNewCategory() {
-        const input = document.getElementById('new-category-name');
-        const categoryName = input.value.trim();
+    // Initialize category selection behavior
+    function initializeCategorySelection() {
+        const checkboxes = document.querySelectorAll('.category-option input[type="checkbox"]');
         
-        if (!categoryName) {
+        // Handle checkbox selection
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                updateCategoryDisplay();
+                
+                // Update visual selection
+                const option = this.closest('.category-option');
+                if (this.checked) {
+                    option.classList.add('selected');
+                } else {
+                    option.classList.remove('selected');
+                }
+            });
+        });
+
+        // Set initial visual state for checked categories
+        checkboxes.forEach(checkbox => {
+            if (checkbox.checked) {
+                checkbox.closest('.category-option').classList.add('selected');
+            }
+        });
+
+        // Initial display update
+        updateCategoryDisplay();
+    }
+
+    // Add custom category
+    function addCustomCategory() {
+        const customInput = document.getElementById('customCategoryInput');
+        const customValue = customInput.value.trim();
+        
+        if (!customValue) {
             alert('Please enter a category name');
             return;
         }
 
-        // Get the category select element
-        const categorySelect = document.querySelector('select[name="category"]');
-        
-        // Check if category already exists
-        const existingOptions = Array.from(categorySelect.options);
-        const exists = existingOptions.some(option => 
-            option.text.toLowerCase() === categoryName.toLowerCase()
-        );
-        
-        if (exists) {
-            alert('This category already exists!');
+        // Check if already added
+        if (customCategories.includes(customValue)) {
+            alert('This custom category has already been added!');
             return;
         }
 
-        // Create new option and add to select
-        const newOption = document.createElement('option');
-        newOption.value = 'new:' + categoryName; // Prefix with 'new:' to identify it as a new category
-        newOption.text = categoryName;
-        newOption.selected = true;
-        categorySelect.add(newOption);
-
-        // Hide the input and clear it
-        hideNewCategoryInput();
+        // Add to custom categories array
+        customCategories.push(customValue);
         
-        alert('New category "' + categoryName + '" will be created when you submit the form');
+        // Update hidden field
+        document.getElementById('customCategoriesField').value = JSON.stringify(customCategories);
+        
+        // Clear input
+        customInput.value = '';
+        
+        // Update display
+        updateCategoryDisplay();
+        
+        alert('Custom category "' + customValue + '" added!');
     }
+
+    // Update the display of selected categories
+    function updateCategoryDisplay() {
+        const display = document.getElementById('selectedCategoriesDisplay');
+        const tagsContainer = document.getElementById('selectedCategoriesTags');
+        const checkboxes = document.querySelectorAll('.category-option input[type="checkbox"]:checked');
+        
+        // Clear existing tags
+        tagsContainer.innerHTML = '';
+        
+        // Add regular category tags
+        checkboxes.forEach(checkbox => {
+            const label = checkbox.nextElementSibling.textContent;
+            const tag = document.createElement('span');
+            tag.className = 'selected-category-tag';
+            tag.textContent = label;
+            tagsContainer.appendChild(tag);
+        });
+        
+        // Add custom category tags
+        customCategories.forEach(cat => {
+            const tag = document.createElement('span');
+            tag.className = 'selected-category-tag custom-tag';
+            tag.textContent = cat + ' (Custom)';
+            tagsContainer.appendChild(tag);
+        });
+        
+        // Show/hide display based on whether anything is selected
+        if (checkboxes.length > 0 || customCategories.length > 0) {
+            display.style.display = 'block';
+        } else {
+            display.style.display = 'none';
+        }
+    }
+
+    // Form validation before submission
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const checkboxes = document.querySelectorAll('.category-option input[type="checkbox"]:checked');
+        
+        if (checkboxes.length === 0 && customCategories.length === 0) {
+            e.preventDefault();
+            alert('Please select at least one category or add a custom category');
+            return false;
+        }
+    });
 </script>
 {% endblock %}

@@ -1,68 +1,41 @@
-{% block extra_css %}
-<style>
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Listing</title>
+    <style>
     a { text-decoration: none; color: inherit; }
-    
+
     .main-content {
         width: 100%;
-        max-width: 900px;
+        max-width: 800px;
         margin: 0 auto;
-        padding: 40px 20px;
+        padding: 32px 40px;
     }
 
-    .page-header {
-        margin-bottom: 32px;
-    }
-
-    .page-header h1 {
+    .main-content h1 {
         font-size: 2rem;
-        font-weight: 700;
-        color: #111827;
-        margin-bottom: 8px;
-    }
-
-    .page-header p {
-        color: #6b7280;
-        font-size: 0.95rem;
-    }
-
-    .form-container {
-        padding: 32px;
-        background: #ffffff;
-        border-radius: 16px;
-        border: 1px solid #e5e7eb;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    }
-
-    .form-section {
-        margin-bottom: 32px;
-        padding-bottom: 32px;
-        border-bottom: 1px solid #e5e7eb;
-    }
-
-    .form-section:last-of-type {
-        border-bottom: none;
-        margin-bottom: 0;
-        padding-bottom: 0;
-    }
-
-    .section-title {
-        font-size: 1.25rem;
-        font-weight: 600;
-        color: #111827;
-        margin-bottom: 16px;
-    }
-
-    .form-container p,
-    .form-group {
         margin-bottom: 20px;
     }
 
-    .form-container label {
-        display: block;
-        font-weight: 600;
-        margin-bottom: 8px;
-        color: #374151;
-        font-size: 0.95rem;
+    .form-container {
+        padding: 30px;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .form-container h2 {
+        font-size: 1.3rem;
+        margin-top: 20px;
+        margin-bottom: 15px;
+        color: #1f2937;
+    }
+
+    .form-container p {
+        margin-bottom: 20px;
     }
 
     .form-container input[type="text"],
@@ -70,284 +43,452 @@
     .form-container textarea,
     .form-container select {
         width: 100%;
-        padding: 12px;
+        padding: 10px;
         border-radius: 8px;
         border: 1px solid #d1d5db;
+        margin-top: 5px;
         box-sizing: border-box;
-        font-size: 1rem;
-        transition: border-color 0.2s;
-    }
-
-    .form-container input[type="text"]:focus,
-    .form-container input[type="number"]:focus,
-    .form-container textarea:focus,
-    .form-container select:focus {
-        outline: none;
-        border-color: #2563eb;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-    }
-
-    .form-container textarea {
-        min-height: 120px;
-        resize: vertical;
     }
 
     .form-container input[type="file"] {
-        width: 100%;
-        padding: 12px;
-        border: 2px dashed #d1d5db;
+        border: none;
+        padding: 0;
+        margin-top: 10px;
+    }
+
+    .btn-primary {
+        display: inline-block;
+        padding: 10px 20px;
+        background-color: #2563eb;
+        color: white;
+        border: none;
         border-radius: 8px;
-        background: #f9fafb;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: background-color 0.2s;
+    }
+
+    .btn-primary:hover {
+        background-color: #1d4ed8;
+    }
+
+    .btn-secondary {
+        display: inline-block;
+        padding: 10px 20px;
+        background-color: #6b7280;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        margin-left: 10px;
+    }
+
+    .btn-secondary:hover {
+        background-color: #4b5563;
+    }
+
+    .category-section {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        margin-bottom: 20px;
+    }
+
+    .helper-text {
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin-top: 5px;
+        font-style: italic;
+        display: block;
+    }
+
+    .category-list-container {
+        max-height: 250px;
+        overflow-y: auto;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 12px;
+        background: white;
+        margin-top: 8px;
+    }
+
+    .category-option {
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        border-radius: 6px;
         cursor: pointer;
         transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        border: 1px solid transparent;
     }
 
-    .form-container input[type="file"]:hover {
-        border-color: #2563eb;
-        background: #eff6ff;
+    .category-option:hover {
+        background-color: #f3f4f6;
     }
 
-    /* Existing Media Section */
-    .existing-media-section {
-        padding: 24px;
-        background: #f8fafc;
-        border-radius: 12px;
-        border: 1px solid #e5e7eb;
+    .category-option.selected {
+        background-color: #dbeafe;
+        border: 1px solid #2563eb;
     }
 
-    .media-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-        gap: 16px;
-        margin-top: 16px;
+    .category-option input[type="checkbox"] {
+        margin-right: 10px;
+        cursor: pointer;
+        width: 18px;
+        height: 18px;
+    }
+
+    .category-option label {
+        cursor: pointer;
+        margin: 0;
+        flex: 1;
+        user-select: none;
+    }
+
+    .custom-category-container {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .custom-category-input {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .custom-category-input input[type="text"] {
+        flex: 1;
+        margin-top: 0;
+    }
+
+    .btn-small {
+        display: inline-block;
+        padding: 8px 16px;
+        background-color: #10b981;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.875rem;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .btn-small:hover {
+        background-color: #059669;
+    }
+
+    .selected-categories-display {
+        margin-top: 12px;
+        padding: 12px;
+        background-color: #f0f9ff;
+        border: 1px solid #bae6fd;
+        border-radius: 6px;
+    }
+
+    .selected-categories-display .label {
+        font-weight: 600;
+        color: #0369a1;
+        margin-bottom: 6px;
+    }
+
+    .selected-category-tag {
+        display: inline-block;
+        padding: 4px 10px;
+        margin: 4px 4px 4px 0;
+        background-color: #2563eb;
+        color: white;
+        border-radius: 4px;
+        font-size: 0.875rem;
+    }
+
+    .custom-tag {
+        background-color: #10b981;
+    }
+
+    #id_categories {
+        display: none;
+    }
+
+    .existing-media {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 15px;
     }
 
     .media-item {
         position: relative;
-        border-radius: 12px;
+        width: 150px;
+        height: 150px;
+        border-radius: 8px;
         overflow: hidden;
         border: 2px solid #e5e7eb;
-        background: white;
-        transition: all 0.2s;
-    }
-
-    .media-item:hover {
-        border-color: #2563eb;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     }
 
     .media-item img,
     .media-item video {
         width: 100%;
-        height: 160px;
+        height: 100%;
         object-fit: cover;
-        display: block;
     }
 
-    .media-item-overlay {
+    .delete-media-checkbox {
         position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.7));
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        opacity: 0;
-        transition: opacity 0.2s;
-    }
-
-    .media-item:hover .media-item-overlay {
-        opacity: 1;
-    }
-
-    .delete-checkbox {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        color: white;
-        font-weight: 600;
-        cursor: pointer;
-        padding: 8px 12px;
-        background: rgba(220, 38, 38, 0.9);
-        border-radius: 8px;
-    }
-
-    .delete-checkbox input[type="checkbox"] {
+        top: 8px;
+        right: 8px;
         width: 20px;
         height: 20px;
         cursor: pointer;
     }
 
-    .empty-media-message {
-        text-align: center;
-        padding: 32px;
-        color: #6b7280;
-        font-size: 0.95rem;
-    }
-
-    .help-text {
-        font-size: 0.875rem;
-        color: #6b7280;
-        margin-top: 6px;
-        font-style: italic;
-    }
-
-    /* Action Buttons */
-    .form-actions {
-        display: flex;
-        gap: 12px;
-        margin-top: 32px;
-        padding-top: 24px;
-        border-top: 1px solid #e5e7eb;
-    }
-
-    .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        padding: 12px 24px;
-        border: none;
-        border-radius: 10px;
-        cursor: pointer;
-        font-size: 1rem;
-        font-weight: 600;
-        transition: all 0.2s;
-        text-decoration: none;
-    }
-
-    .btn-primary {
-        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    .media-item label {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(0, 0, 0, 0.7);
         color: white;
-        box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
+        padding: 5px;
+        font-size: 0.75rem;
+        text-align: center;
     }
+    </style>
+</head>
+<body>
 
-    .btn-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.4);
-    }
-
-    .btn-secondary {
-        background: white;
-        color: #374151;
-        border: 1px solid #d1d5db;
-    }
-
-    .btn-secondary:hover {
-        background: #f9fafb;
-        border-color: #9ca3af;
-    }
-
-    @media (max-width: 768px) {
-        .form-actions {
-            flex-direction: column;
-        }
-
-        .btn {
-            width: 100%;
-        }
-
-        .media-grid {
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-        }
-    }
-</style>
-{% endblock %}
-
-{% block content %}
 <div class="main-content">
-    <div class="page-header">
-        <h1>Edit Listing</h1>
-        <p>Update your listing information and manage images</p>
-    </div>
-
+    <h1>Update Listing</h1>
+    
     <div class="form-container">
         <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
-            
-            <!-- Basic Information Section -->
-            <div class="form-section">
-                <h2 class="section-title">Basic Information</h2>
-                {{ form.as_p }}
-            </div>
 
-            <!-- Existing Media Section -->
-            {% if existing_media %}
-            <div class="form-section">
-                <h2 class="section-title">Current Images & Videos</h2>
-                <div class="existing-media-section">
-                    <p class="help-text">Check the boxes to mark images for deletion</p>
-                    
-                    <div class="media-grid">
-                        {% for media in existing_media %}
-                        <div class="media-item">
-                            {% if media.is_video %}
-                                <video>
-                                    <source src="{{ media.file.url }}" type="video/mp4">
-                                </video>
-                            {% else %}
-                                <img src="{{ media.file.url }}" alt="Listing image">
-                            {% endif %}
+            <h2>Listing Details</h2>
+            {% for field in form %}
+                <p>
+                    {{ field.label_tag }}
+                    {% if field.name == 'price' %}
+                        <input type="number" 
+                               name="{{ field.name }}" 
+                               id="id_{{ field.name }}"
+                               value="{{ field.value|default:'' }}"
+                               step="0.01" 
+                               min="0"
+                               required
+                               style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #d1d5db; margin-top: 5px;">
+                        <span class="helper-text">Price must be $0 or greater</span>
+                    {% elif field.name == 'categories' %}
+                        <div class="category-section">
+                            <div style="display: none;">
+                                {{ field }}
+                            </div>
                             
-                            <div class="media-item-overlay">
-                                <label class="delete-checkbox">
-                                    <input type="checkbox" name="delete_media" value="{{ media.id }}">
-                                    <span>Delete</span>
-                                </label>
+                            <span class="helper-text">Select one or more categories, or add your own below</span>
+                            
+                            <div class="category-list-container" id="categoryList">
+                                {% for choice in field.field.queryset %}
+                                    <div class="category-option" data-category-id="{{ choice.id }}">
+                                        <input type="checkbox" 
+                                               name="categories" 
+                                               value="{{ choice.id }}" 
+                                               id="cat_{{ choice.id }}"
+                                               {% if choice.id in field.value %}checked{% endif %}>
+                                        <label for="cat_{{ choice.id }}">{{ choice.name }}</label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="custom-category-container">
+                                <strong style="font-size: 0.9rem;">Can't find your category?</strong>
+                                <span class="helper-text" style="margin-top: 2px; margin-bottom: 8px;">Add custom categories (they won't be saved to the database)</span>
+                                <div class="custom-category-input">
+                                    <input type="text" 
+                                           id="customCategoryInput" 
+                                           placeholder="Enter category name">
+                                    <button type="button" class="btn-small" onclick="addCustomCategory()">Add Custom</button>
+                                </div>
+                                <input type="hidden" id="customCategoriesField" name="custom_categories" value="">
+                            </div>
+
+                            <div id="selectedCategoriesDisplay" class="selected-categories-display" style="display: none;">
+                                <div class="label">Selected Categories:</div>
+                                <div id="selectedCategoriesTags"></div>
                             </div>
                         </div>
-                        {% endfor %}
-                    </div>
+                    {% else %}
+                        {{ field }}
+                    {% endif %}
+                    {% if field.errors %}
+                        <small class="text-danger" style="color: red;">{{ field.errors }}</small>
+                    {% endif %}
+                    {% if field.help_text %}
+                        <small class="helper-text">{{ field.help_text }}</small>
+                    {% endif %}
+                </p>
+            {% endfor %}
+
+            {% if existing_media %}
+            <h2>Current Media</h2>
+            <p class="helper-text">Check the boxes to delete media files</p>
+            <div class="existing-media">
+                {% for media in existing_media %}
+                <div class="media-item">
+                    {% if media.is_video %}
+                        <video src="{{ media.file.url }}" controls></video>
+                    {% else %}
+                        <img src="{{ media.file.url }}" alt="Listing media">
+                    {% endif %}
+                    <input type="checkbox" name="delete_media" value="{{ media.id }}" class="delete-media-checkbox">
+                    <label>
+                        <input type="checkbox" name="delete_media" value="{{ media.id }}" style="display:none;">
+                        Click to delete
+                    </label>
                 </div>
+                {% endfor %}
             </div>
             {% endif %}
 
-            <!-- Add New Media Section -->
-            <div class="form-section">
-                <h2 class="section-title">Add New Media</h2>
-                
-                <div class="form-group">
-                    <label for="media_files">
-                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: inline; vertical-align: middle; margin-right: 4px;">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                        Upload New Images
-                    </label>
-                    <input type="file" name="media_files" id="media_files" multiple accept="image/*">
-                    <p class="help-text">Select one or multiple images (JPG, PNG, etc.)</p>
-                </div>
+            <h2>Add New Media</h2>
+            <p>
+                <label for="media_files">Images (multiple allowed)</label>
+                <input type="file" name="media_files" id="media_files" multiple accept="image/*">
+                <span class="helper-text">You can select multiple images at once (JPG, PNG, GIF)</span>
+            </p>
+            <p>
+                <label for="video_file">Optional Video (single)</label>
+                <input type="file" name="video_file" id="video_file" accept="video/*">
+                <span class="helper-text">Optional: Add a video to showcase your item (MP4, MOV, AVI)</span>
+            </p>
 
-                <div class="form-group">
-                    <label for="video_file">
-                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: inline; vertical-align: middle; margin-right: 4px;">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                        </svg>
-                        Upload Video (Optional)
-                    </label>
-                    <input type="file" name="video_file" id="video_file" accept="video/*">
-                    <p class="help-text">Upload a video for your listing (MP4 recommended)</p>
-                </div>
-            </div>
-
-            <!-- Form Actions -->
-            <div class="form-actions">
-                <button type="submit" class="btn btn-primary">
-                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    Update Listing
-                </button>
-                <a href="{% url 'listing_detail' pk=object.pk %}" class="btn btn-secondary">
-                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                    Cancel
-                </a>
-            </div>
+            <button type="submit" class="btn-primary">Update Listing</button>
+            <a href="{% url 'marketplace_dashboard' %}" class="btn-secondary">Cancel</a>
         </form>
     </div>
 </div>
-{% endblock %}
+
+<script>
+    let customCategories = JSON.parse('{{ existing_custom_categories|default:"[]"|escapejs }}');
+    document.addEventListener('DOMContentLoaded', function() {
+        const priceInput = document.querySelector('input[name="price"]');
+        if (priceInput) {
+            priceInput.addEventListener('input', function() {
+                if (parseFloat(this.value) < 0) {
+                    this.value = 0;
+                }
+            });
+        }
+
+        if (customCategories.length > 0) {
+            document.getElementById('customCategoriesField').value = JSON.stringify(customCategories);
+        }
+
+        initializeCategorySelection();
+    });
+
+    function initializeCategorySelection() {
+        const checkboxes = document.querySelectorAll('.category-option input[type="checkbox"]');
+        
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                updateCategoryDisplay();
+                const option = this.closest('.category-option');
+                if (this.checked) {
+                    option.classList.add('selected');
+                } else {
+                    option.classList.remove('selected');
+                }
+            });
+        });
+
+        checkboxes.forEach(checkbox => {
+            if (checkbox.checked) {
+                checkbox.closest('.category-option').classList.add('selected');
+            }
+        });
+
+        updateCategoryDisplay();
+    }
+
+    function addCustomCategory() {
+        const customInput = document.getElementById('customCategoryInput');
+        const customValue = customInput.value.trim();
+        
+        if (!customValue) {
+            alert('Please enter a category name');
+            return;
+        }
+
+        if (customCategories.includes(customValue)) {
+            alert('This custom category has already been added!');
+            return;
+        }
+
+        customCategories.push(customValue);
+        document.getElementById('customCategoriesField').value = JSON.stringify(customCategories);
+        customInput.value = '';
+        updateCategoryDisplay();
+    }
+
+    function removeCustomCategory(categoryName) {
+        const index = customCategories.indexOf(categoryName);
+        if (index > -1) {
+            customCategories.splice(index, 1);
+            document.getElementById('customCategoriesField').value = JSON.stringify(customCategories);
+            updateCategoryDisplay();
+        }
+    }
+
+    function updateCategoryDisplay() {
+        const display = document.getElementById('selectedCategoriesDisplay');
+        const tagsContainer = document.getElementById('selectedCategoriesTags');
+        const checkboxes = document.querySelectorAll('.category-option input[type="checkbox"]:checked');
+        
+        tagsContainer.innerHTML = '';
+        
+        checkboxes.forEach(checkbox => {
+            const label = checkbox.nextElementSibling.textContent;
+            const tag = document.createElement('span');
+            tag.className = 'selected-category-tag';
+            tag.textContent = label;
+            tagsContainer.appendChild(tag);
+        });
+        
+        customCategories.forEach(cat => {
+            const tag = document.createElement('span');
+            tag.className = 'selected-category-tag custom-tag';
+            tag.style.cursor = 'pointer';
+            tag.title = 'Click to remove';
+            tag.innerHTML = cat + ' (Custom) ×';
+            tag.onclick = function() {
+                if (confirm('Remove custom category "' + cat + '"?')) {
+                    removeCustomCategory(cat);
+                }
+            };
+            tagsContainer.appendChild(tag);
+        });
+        
+        if (checkboxes.length > 0 || customCategories.length > 0) {
+            display.style.display = 'block';
+        } else {
+            display.style.display = 'none';
+        }
+    }
+
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const checkboxes = document.querySelectorAll('.category-option input[type="checkbox"]:checked');
+        
+        if (checkboxes.length === 0 && customCategories.length === 0) {
+            e.preventDefault();
+            alert('Please select at least one category or add a custom category');
+            return false;
+        }
+    });
+</script></body>
+</html>

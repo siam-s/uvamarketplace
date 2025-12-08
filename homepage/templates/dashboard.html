@@ -269,6 +269,8 @@
         font-size: .75rem;
         border-radius: 20px;
         margin-top: 10px;
+        margin-right: 4px;
+        margin-bottom: 4px;
     }
 
     .sidebar-link {
@@ -414,10 +416,15 @@
                         <div class="card-price">${{ listing.price|floatformat:2 }}</div>
                         <div class="card-seller">{{ listing.seller.username }}</div>
                         <div>
-    {% for category in listing.categories.all %}
-        <span class="tag">{{ category.name }}</span>
-    {% endfor %}
-</div> 
+                            {% for category in listing.categories.all %}
+                                <span class="tag">{{ category.name }}</span>
+                            {% endfor %}
+                            {% if listing.custom_category_list %}
+                                {% for custom_cat in listing.custom_category_list %}
+                                    <span class="tag">{{ custom_cat }}</span>
+                                {% endfor %}
+                            {% endif %}
+                        </div> 
                     </div>
                 </a>
             {% empty %}

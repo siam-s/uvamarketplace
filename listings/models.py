@@ -30,7 +30,7 @@ class Listing(models.Model):
     
     # New field for multiple categories
     categories = models.ManyToManyField(Category, blank=True, related_name='listings')
-    
+    custom_categories = models.TextField(blank=True, null=True, help_text="JSON string of custom categories")
     # New fields you wanted to add
     condition = models.CharField(
         max_length=20, 

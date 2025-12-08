@@ -1,5 +1,12 @@
-{% block extra_css %}   
-<style>
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ listing.title }} - Listing Details</title>
+    <style>
     a { text-decoration: none; color: inherit; }
 
     .main-content {
@@ -178,6 +185,7 @@
         font-size: 0.875rem;
         font-weight: 500;
         margin-right: 8px;
+        margin-bottom: 8px;
     }
 
     .price-section {
@@ -340,19 +348,22 @@
         display: contents;
     }
 </style>
-{% endblock %}
+</head>
+<body>
 
-{% block content %}
 <div class="main-content">
     <!-- Breadcrumb -->
     <nav class="breadcrumb">
         <a href="{% url 'marketplace_dashboard' %}">Marketplace</a>
         <span>›</span>
-        {% if listing.categories.exists %}
+        {% if listing.categories.exists or listing.custom_categories %}
             {% for category in listing.categories.all %}
                 <span>{{ category.name }}</span>
-                {% if not forloop.last %}<span>,</span>{% endif %}
+                {% if not forloop.last or listing.custom_categories %}<span>,</span>{% endif %}
             {% endfor %}
+            {% if listing.custom_categories %}
+                <span>{{ listing.custom_categories }}</span>
+            {% endif %}
         {% else %}
             <span>Uncategorized</span>
         {% endif %}
@@ -400,11 +411,18 @@
             <!-- Header -->
             <div class="listing-header">
                 <h1 class="listing-title">{{ listing.title }}</h1>
-                {% if listing.categories.exists %}
-                    {% for category in listing.categories.all %}
-                        <span class="category-badge">{{ category.name }}</span>
-                    {% endfor %}
-                {% endif %}
+                <div>
+                    {% if listing.categories.exists %}
+                        {% for category in listing.categories.all %}
+                            <span class="category-badge">{{ category.name }}</span>
+                        {% endfor %}
+                    {% endif %}
+                    {% if custom_category_list %}
+                        {% for custom_cat in custom_category_list %}
+                            <span class="category-badge">{{ custom_cat }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
             </div>
 
             <!-- Price -->
@@ -496,9 +514,7 @@
         Back to Marketplace
     </a>
 </div>
-{% endblock %}
 
-{% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const slides = document.querySelectorAll('.carousel-slide');
@@ -548,4 +564,5 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
-{% endblock %}
+</body>
+</html>

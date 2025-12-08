@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from django.http import HttpResponse
-from listings.models import Listing, Category  # Added Category import
+from listings.models import Listing, Category
+import json  # Add this import
 
 
 def index(request):
@@ -44,6 +45,16 @@ def marketplace_dashboard(request):
         except (ValueError, TypeError):
             pass  # Invalid number, skip filter
 
+    # Parse custom categories for each listing
+    for listing in all_listings:
+        if listing.custom_categories:
+            try:
+                listing.custom_category_list = json.loads(listing.custom_categories)
+            except (json.JSONDecodeError, TypeError):
+                listing.custom_category_list = []
+        else:
+            listing.custom_category_list = []
+
     # Get all categories for the dropdown
     categories = Category.objects.all().order_by('name')
     
@@ -51,8 +62,8 @@ def marketplace_dashboard(request):
         'listings': all_listings,
         'search_query': search_query,
         'min': min_price,
-        'max': max_price,  # Added missing comma
-        'selected_category': selected_categories,
+        'max': max_price,
+        'selected_categories': selected_categories,  # Fixed typo: was 'selected_category'
         'categories': categories,
     }
     
