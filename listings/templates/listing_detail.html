@@ -400,9 +400,11 @@
             <!-- Header -->
             <div class="listing-header">
                 <h1 class="listing-title">{{ listing.title }}</h1>
-                {% for category in listing.categories.all %}
-                    <span class="category-badge">{{ category.name }}</span>
-                {% endfor %}
+                {% if listing.categories.exists %}
+                    {% for category in listing.categories.all %}
+                        <span class="category-badge">{{ category.name }}</span>
+                    {% endfor %}
+                {% endif %}
             </div>
 
             <!-- Price -->
@@ -410,6 +412,25 @@
                 <div class="price-label">Price</div>
                 <div class="price">${{ listing.price|floatformat:2 }}</div>
             </div>
+
+            <!-- Condition & Location -->
+            {% if listing.condition or listing.location %}
+            <div class="info-section" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                {% if listing.condition %}
+                <div style="padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e5e7eb;">
+                    <div style="font-size: 0.875rem; color: #6b7280; font-weight: 500; margin-bottom: 4px;">Condition</div>
+                    <div style="font-size: 1rem; color: #111827; font-weight: 600;">{{ listing.get_condition_display }}</div>
+                </div>
+                {% endif %}
+                
+                {% if listing.location %}
+                <div style="padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e5e7eb;">
+                    <div style="font-size: 0.875rem; color: #6b7280; font-weight: 500; margin-bottom: 4px;">Location</div>
+                    <div style="font-size: 1rem; color: #111827; font-weight: 600;">{{ listing.location }}</div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
 
             <!-- Description -->
             <div class="description-section">
@@ -439,7 +460,7 @@
                             </svg>
                             Contact Seller
                         </a>
-                        <a href="{% url 'profile_by_username' listing.seller.username %}" class="btn btn-secondary">
+                        <a href="{% url 'profile' username=listing.seller.username %}" class="btn btn-secondary">
                             <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                             </svg>
