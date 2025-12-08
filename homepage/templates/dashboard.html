@@ -413,7 +413,11 @@
                         <div class="card-title">{{ listing.title }}</div>
                         <div class="card-price">${{ listing.price|floatformat:2 }}</div>
                         <div class="card-seller">{{ listing.seller.username }}</div>
-                        <div class="tag">{{ listing.category.name }}</div> 
+                        <div>
+    {% for category in listing.categories.all %}
+        <span class="tag">{{ category.name }}</span>
+    {% endfor %}
+</div> 
                     </div>
                 </a>
             {% empty %}

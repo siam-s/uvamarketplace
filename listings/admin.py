@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Listing, Category
+from .models import Listing, Category, ListingMedia
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -12,9 +12,10 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Listing)
 class ListingAdmin(admin.ModelAdmin):
-    list_display = ['title', 'price', 'category', 'seller', 'created_at']
-    list_filter = ['category', 'created_at', 'seller']
+    list_display = ['title', 'price', 'seller', 'created_at']  # Removed 'category'
+    list_filter = ['created_at', 'seller']  # Removed 'category'
     search_fields = ['title', 'description', 'seller__username']
+    filter_horizontal = ['categories']  # Add this for managing many-to-many relationship
     actions = ['delete_selected']
     
     def has_delete_permission(self, request, obj=None):
@@ -31,3 +32,9 @@ class ListingAdmin(admin.ModelAdmin):
                 admin.actions.delete_selected.short_description
             )
         return actions
+
+# Register ListingMedia if needed
+@admin.register(ListingMedia)
+class ListingMediaAdmin(admin.ModelAdmin):
+    list_display = ['listing', 'is_video']
+    list_filter = ['is_video']
