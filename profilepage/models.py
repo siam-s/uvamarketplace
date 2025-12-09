@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.core.files.storage import default_storage
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 def pfp_upload_to(instance, filename):
         ext = filename.split('.')[-1]  # get file extension
@@ -42,6 +43,38 @@ class Profile(models.Model):
         if self.pfp:
             return self.pfp.url
         return 'static/images/default_user.jpg'
+    
+    @property
+    def average_rating(self):
+        """Get average rating from all reviews"""
+        from django.db.models import Avg
+        result = self.user.reviews_received.aggregate(Avg('rating'))
+        return result['rating__avg']
+    
+    @property
+    def review_count(self):
+        """Get total number of reviews"""
+        return self.user.reviews_received.count()
+
+
+class Review(models.Model):
+    reviewer = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reviews_given')
+    reviewed_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reviews_received')
+    rating = models.IntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    comment = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        # Prevent duplicate reviews from same user
+        unique_together = ('reviewer', 'reviewed_user')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.reviewer.username} → {self.reviewed_user.username}: {self.rating}★"
+
 
 @receiver(post_save, sender=User)
 def create_profile(sender, instance, created, **kwargs):

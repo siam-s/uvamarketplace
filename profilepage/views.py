@@ -4,7 +4,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
-from profilepage.models import Profile
+from django.db.models import Avg
+from profilepage.models import Profile, Review
 
 class UserProfileView(DetailView):
     model = User
@@ -18,7 +19,81 @@ class UserProfileView(DetailView):
         user_listings = profile_user.listings.all().order_by('-created_at')
         context['user_listings'] = user_listings
         context['is_own_profile'] = self.request.user == profile_user
+        
+        # Add review data
+        reviews = Review.objects.filter(reviewed_user=profile_user)
+        context['reviews'] = reviews
+        context['review_count'] = reviews.count()
+        context['avg_rating'] = reviews.aggregate(Avg('rating'))['rating__avg']
+        
+        # Check if current user has already reviewed this profile
+        if self.request.user.is_authenticated and self.request.user != profile_user:
+            context['user_review'] = Review.objects.filter(
+                reviewer=self.request.user,
+                reviewed_user=profile_user
+            ).first()
+        else:
+            context['user_review'] = None
+        
         return context
+
+
+@login_required
+def add_review(request, username):
+    reviewed_user = get_object_or_404(User, username=username)
+    
+    # Can't review yourself
+    if request.user == reviewed_user:
+        messages.error(request, "You can't review yourself!")
+        return redirect('profile_by_username', slug=username)
+    
+    # Check if already reviewed
+    existing_review = Review.objects.filter(
+        reviewer=request.user, 
+        reviewed_user=reviewed_user
+    ).first()
+    
+    if request.method == 'POST':
+        rating = request.POST.get('rating')
+        comment = request.POST.get('comment', '').strip()
+        
+        if not rating:
+            messages.error(request, 'Please select a rating.')
+            return redirect('add_review', username=username)
+        
+        if existing_review:
+            existing_review.rating = int(rating)
+            existing_review.comment = comment
+            existing_review.save()
+            messages.success(request, 'Your review has been updated!')
+        else:
+            Review.objects.create(
+                reviewer=request.user,
+                reviewed_user=reviewed_user,
+                rating=int(rating),
+                comment=comment
+            )
+            messages.success(request, 'Your review has been submitted!')
+        
+        return redirect('profile_by_username', slug=username)
+    
+    return render(request, 'add_review.html', {
+        'reviewed_user': reviewed_user,
+        'existing_review': existing_review
+    })
+
+
+@login_required
+def delete_review(request, username):
+    reviewed_user = get_object_or_404(User, username=username)
+    review = get_object_or_404(Review, reviewer=request.user, reviewed_user=reviewed_user)
+    
+    if request.method == 'POST':
+        review.delete()
+        messages.success(request, 'Your review has been deleted.')
+    
+    return redirect('profile_by_username', slug=username)
+
 
 @login_required
 def edit_profile(request):

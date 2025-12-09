@@ -19,7 +19,7 @@
 
       .profile-header {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 2rem;
         flex-wrap: wrap;
       }
@@ -30,6 +30,18 @@
         border-radius: 50%;
         object-fit: cover;
         border: 3px solid var(--blue);
+      }
+
+      .profile-main {
+        display: flex;
+        flex: 1;
+        gap: 2rem;
+        flex-wrap: wrap;
+      }
+
+      .profile-info {
+        flex: 1;
+        min-width: 250px;
       }
 
       .profile-info h2 {
@@ -54,6 +66,159 @@
         word-wrap: break-word;
         overflow-wrap: break-word;
         white-space: normal;
+      }
+
+      /* ---------- REVIEWS SECTION ---------- */
+      .reviews-section {
+        flex: 1;
+        min-width: 280px;
+        max-width: 400px;
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 1.25rem;
+        border: 1px solid #e5e7eb;
+        max-height: 350px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .reviews-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .reviews-header h3 {
+        margin: 0;
+        font-size: 1.1rem;
+        color: #111827;
+      }
+
+      .average-rating {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .stars {
+        display: flex;
+      }
+
+      .star {
+        color: #d1d5db;
+        font-size: 1.1rem;
+      }
+
+      .star.filled {
+        color: #fbbf24;
+      }
+
+      .rating-text {
+        color: #6b7280;
+        font-size: 0.8rem;
+      }
+
+      .review-actions {
+        margin-bottom: 12px;
+      }
+
+      .btn-review {
+        display: inline-block;
+        padding: 8px 16px;
+        background-color: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+
+      .btn-review:hover {
+        background-color: #1d4ed8;
+      }
+
+      .btn-review-edit {
+        background-color: #6b7280;
+      }
+
+      .btn-review-edit:hover {
+        background-color: #4b5563;
+      }
+
+      .btn-review-delete {
+        background-color: #ef4444;
+        padding: 8px 12px;
+      }
+
+      .btn-review-delete:hover {
+        background-color: #dc2626;
+      }
+
+      .reviews-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow-y: auto;
+        flex: 1;
+      }
+
+      .review-card {
+        background: white;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+      }
+
+      .review-card-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        flex-wrap: wrap;
+      }
+
+      .reviewer-name {
+        font-weight: 600;
+        color: #2563eb;
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+
+      .reviewer-name:hover {
+        text-decoration: underline;
+      }
+
+      .review-stars {
+        display: flex;
+      }
+
+      .review-stars .star {
+        font-size: 0.9rem;
+      }
+
+      .review-date {
+        color: #9ca3af;
+        font-size: 0.75rem;
+        margin-left: auto;
+      }
+
+      .review-comment {
+        margin: 0;
+        color: #374151;
+        font-size: 0.85rem;
+        line-height: 1.4;
+      }
+
+      .no-reviews {
+        color: #6b7280;
+        font-size: 0.9rem;
+        text-align: center;
+        padding: 1rem;
       }
 
       /* ---------- LISTINGS ---------- */
@@ -314,6 +479,14 @@
           flex-direction: column;
           align-items: flex-start;
         }
+
+        .profile-main {
+          flex-direction: column;
+        }
+
+        .reviews-section {
+          max-width: 100%;
+        }
       }
     </style>
   </head>
@@ -336,18 +509,88 @@
     <main class="profile-container">
       <div class="profile-header">
         <img src="{{ profile_user.profile.pfp.url }}" alt="Profile Picture">
-        <div class="profile-info">
-          <h2>{{ profile_user.username }}</h2>
-          <p>{{ profile_user.email }}</p>
-          <p>{% if profile_user.is_superuser %}Admin Account{% else %}Regular User{% endif %}</p>
-          {% if profile_user.profile.bio %}
-            <p class="bio">{{ profile_user.profile.bio }}</p>
-          {% endif %}
-          {% if is_own_profile %}
-            <a href="{% url 'edit_profile' %}">
-              <button>Edit Profile</button>
-            </a>
-          {% endif %}
+        
+        <div class="profile-main">
+          <!-- Left side: Profile Info -->
+          <div class="profile-info">
+            <h2>{{ profile_user.username }}</h2>
+            <p>{{ profile_user.email }}</p>
+            <p>{% if profile_user.is_superuser %}Admin Account{% else %}Regular User{% endif %}</p>
+            {% if profile_user.profile.bio %}
+              <p class="bio">{{ profile_user.profile.bio }}</p>
+            {% endif %}
+            {% if is_own_profile %}
+              <a href="{% url 'edit_profile' %}">
+                <button>Edit Profile</button>
+              </a>
+            {% endif %}
+          </div>
+
+          <!-- Right side: Reviews Section -->
+          <div class="reviews-section">
+            <div class="reviews-header">
+              <h3>Reviews</h3>
+              {% if avg_rating %}
+                <div class="average-rating">
+                  <span class="stars">
+                    {% with ''|center:5 as range %}
+                      {% for _ in range %}
+                        {% if forloop.counter <= avg_rating %}
+                          <span class="star filled">★</span>
+                        {% else %}
+                          <span class="star">★</span>
+                        {% endif %}
+                      {% endfor %}
+                    {% endwith %}
+                  </span>
+                  <span class="rating-text">{{ avg_rating|floatformat:1 }} ({{ review_count }})</span>
+                </div>
+              {% endif %}
+            </div>
+
+            {% if user.is_authenticated and not is_own_profile %}
+              <div class="review-actions">
+                {% if user_review %}
+                  <a href="{% url 'add_review' profile_user.username %}" class="btn-review btn-review-edit">Edit Review</a>
+                  <form method="post" action="{% url 'delete_review' profile_user.username %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-review btn-review-delete" onclick="return confirm('Delete your review?')">Delete</button>
+                  </form>
+                {% else %}
+                  <a href="{% url 'add_review' profile_user.username %}" class="btn-review">Write a Review</a>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            <div class="reviews-list">
+              {% for review in reviews %}
+                <div class="review-card">
+                  <div class="review-card-header">
+                    <a href="{% url 'profile_by_username' review.reviewer.username %}" class="reviewer-name">
+                      {{ review.reviewer.username }}
+                    </a>
+                    <span class="review-stars">
+                      {% with ''|center:5 as range %}
+                        {% for _ in range %}
+                          {% if forloop.counter <= review.rating %}
+                            <span class="star filled">★</span>
+                          {% else %}
+                            <span class="star">★</span>
+                          {% endif %}
+                        {% endfor %}
+                      {% endwith %}
+                    </span>
+                    <span class="review-date">{{ review.created_at|date:"M d, Y" }}</span>
+                  </div>
+                  {% if review.comment %}
+                    <p class="review-comment">{{ review.comment }}</p>
+                  {% endif %}
+                </div>
+              {% empty %}
+                <p class="no-reviews">No reviews yet. {% if user.is_authenticated and not is_own_profile %}Be the first!{% endif %}</p>
+              {% endfor %}
+            </div>
+          </div>
         </div>
       </div>
       
@@ -424,5 +667,4 @@
       © 2025 UVAMarket — Built for the University of Virginia community.
     </footer>
   </body>
-
-  </html>
+</html>

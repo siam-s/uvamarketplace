@@ -1,0 +1,231 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review {{ reviewed_user.username }} | UVAMarket</title>
+    <link rel="stylesheet" href="{% static 'css/global.css' %}">
+    <style>
+        .review-form-container {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 30px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .review-form-container h1 {
+            margin-bottom: 24px;
+            font-size: 1.5rem;
+        }
+
+        .rating-section {
+            margin-bottom: 20px;
+        }
+
+        .rating-section > label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .star-rating-input {
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-start;
+            gap: 5px;
+        }
+
+        .star-rating-input input[type="radio"] {
+            display: none;
+        }
+
+        .star-rating-input label {
+            cursor: pointer;
+            font-size: 2.5rem;
+            color: #d1d5db;
+            transition: color 0.2s;
+        }
+
+        .star-rating-input label:hover,
+        .star-rating-input label:hover ~ label {
+            color: #d1d5db;
+        }
+
+        .star-rating-input:hover label {
+            color: #fbbf24;
+        }
+
+        .star-rating-input label:hover ~ label {
+            color: #d1d5db;
+        }
+
+        .star-rating-input input[type="radio"]:checked ~ label {
+            color: #d1d5db;
+        }
+
+        .star-rating-input label.selected,
+        .star-rating-input label.selected ~ label.before-selected {
+            color: #fbbf24;
+        }
+
+        .comment-section {
+            margin-bottom: 20px;
+        }
+
+        .comment-section label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .comment-section textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-primary {
+            padding: 10px 20px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-secondary {
+            padding: 10px 20px;
+            background-color: #6b7280;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            display: inline-block;
+        }
+
+        .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="{% url 'homepage' %}">
+            <h1>UVAMarket</h1>
+        </a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}">
+                <button>Logout</button>
+            </a>
+        {% endif %}
+    </header>
+
+    <main class="review-form-container">
+        <h1>{% if existing_review %}Edit{% else %}Write a{% endif %} Review for {{ reviewed_user.username }}</h1>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="rating-section">
+                <label>Rating *</label>
+                <div class="star-rating-input" id="starRating">
+                    <input type="radio" name="rating" value="1" id="star1" {% if existing_review.rating == 1 %}checked{% endif %}>
+                    <label for="star1" data-value="1">★</label>
+                    <input type="radio" name="rating" value="2" id="star2" {% if existing_review.rating == 2 %}checked{% endif %}>
+                    <label for="star2" data-value="2">★</label>
+                    <input type="radio" name="rating" value="3" id="star3" {% if existing_review.rating == 3 %}checked{% endif %}>
+                    <label for="star3" data-value="3">★</label>
+                    <input type="radio" name="rating" value="4" id="star4" {% if existing_review.rating == 4 %}checked{% endif %}>
+                    <label for="star4" data-value="4">★</label>
+                    <input type="radio" name="rating" value="5" id="star5" {% if existing_review.rating == 5 %}checked{% endif %}>
+                    <label for="star5" data-value="5">★</label>
+                </div>
+            </div>
+            
+            <div class="comment-section">
+                <label for="comment">Comment (optional)</label>
+                <textarea name="comment" id="comment" rows="4" placeholder="Write your review here...">{% if existing_review %}{{ existing_review.comment }}{% endif %}</textarea>
+            </div>
+            
+            <div class="form-buttons">
+                <button type="submit" class="btn-primary">
+                    {% if existing_review %}Update{% else %}Submit{% endif %} Review
+                </button>
+                <a href="{% url 'profile_by_username' reviewed_user.username %}" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const starContainer = document.getElementById('starRating');
+            const labels = starContainer.querySelectorAll('label');
+            const radios = starContainer.querySelectorAll('input[type="radio"]');
+            
+            function updateStars(rating) {
+                labels.forEach(label => {
+                    const value = parseInt(label.dataset.value);
+                    if (value <= rating) {
+                        label.style.color = '#fbbf24';
+                    } else {
+                        label.style.color = '#d1d5db';
+                    }
+                });
+            }
+            
+            // Set initial state from checked radio
+            const checkedRadio = starContainer.querySelector('input[type="radio"]:checked');
+            if (checkedRadio) {
+                updateStars(parseInt(checkedRadio.value));
+            }
+            
+            // Hover effect
+            labels.forEach(label => {
+                label.addEventListener('mouseenter', function() {
+                    const value = parseInt(this.dataset.value);
+                    updateStars(value);
+                });
+            });
+            
+            // Reset on mouse leave to show selected value
+            starContainer.addEventListener('mouseleave', function() {
+                const checkedRadio = starContainer.querySelector('input[type="radio"]:checked');
+                if (checkedRadio) {
+                    updateStars(parseInt(checkedRadio.value));
+                } else {
+                    updateStars(0);
+                }
+            });
+            
+            // Update on click
+            radios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    updateStars(parseInt(this.value));
+                });
+            });
+        });
+    </script>
+</body>
+</html>
