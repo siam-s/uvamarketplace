@@ -11,11 +11,6 @@ from django.views.generic import CreateView, DetailView, UpdateView, DeleteView
 @login_required
 def create_listing(request):
     if request.method == 'POST':
-        print("=== DEBUG INFO ===")
-        print("POST data:", request.POST)
-        print("custom_categories value:", request.POST.get('custom_categories', ''))
-        print("==================")
-        
         form = ListingForm(request.POST)
         
         if form.is_valid():
@@ -24,13 +19,10 @@ def create_listing(request):
             
             # Handle custom categories
             custom_cats = request.POST.get('custom_categories', '')
-            print("Custom cats to save:", custom_cats)
             if custom_cats:
                 new_listing.custom_categories = custom_cats
-                print("Set custom_categories to:", new_listing.custom_categories)
             
             new_listing.save()
-            print("After save, custom_categories:", new_listing.custom_categories)
             form.save_m2m()  # Save many-to-many relationships
 
             images = request.FILES.getlist('media_files')
@@ -75,13 +67,16 @@ class ListingUpdateView(LoginRequiredMixin, UpdateView):
         context['existing_media'] = self.object.media.all()
         
         # Parse existing custom categories for display
+        custom_cats_list = []
         if self.object.custom_categories:
             try:
-                context['existing_custom_categories'] = json.loads(self.object.custom_categories)
+                custom_cats_list = json.loads(self.object.custom_categories)
             except (json.JSONDecodeError, TypeError):
-                context['existing_custom_categories'] = []
-        else:
-            context['existing_custom_categories'] = []
+                custom_cats_list = []
+        
+        context['existing_custom_categories'] = custom_cats_list
+        # Also pass as JSON string for JavaScript
+        context['existing_custom_categories_json'] = json.dumps(custom_cats_list)
         
         return context
     
@@ -94,7 +89,8 @@ class ListingUpdateView(LoginRequiredMixin, UpdateView):
             
             # Handle custom categories
             custom_cats = request.POST.get('custom_categories', '')
-            if custom_cats:
+            
+            if custom_cats and custom_cats != '[]':
                 listing.custom_categories = custom_cats
             else:
                 listing.custom_categories = None

@@ -259,6 +259,92 @@
         font-size: 0.75rem;
         text-align: center;
     }
+
+    /* New styles for custom category management */
+    .custom-categories-list {
+        margin-top: 15px;
+    }
+
+    .custom-category-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        margin-bottom: 8px;
+        background-color: #ecfdf5;
+        border: 1px solid #10b981;
+        border-radius: 6px;
+    }
+
+    .custom-category-item .category-name {
+        flex: 1;
+        font-weight: 500;
+        color: #065f46;
+    }
+
+    .custom-category-item input[type="text"] {
+        flex: 1;
+        padding: 6px 10px;
+        margin: 0;
+        font-size: 0.875rem;
+    }
+
+    .btn-icon {
+        padding: 6px 10px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .btn-edit {
+        background-color: #3b82f6;
+        color: white;
+    }
+
+    .btn-edit:hover {
+        background-color: #2563eb;
+    }
+
+    .btn-save {
+        background-color: #10b981;
+        color: white;
+    }
+
+    .btn-save:hover {
+        background-color: #059669;
+    }
+
+    .btn-cancel {
+        background-color: #6b7280;
+        color: white;
+    }
+
+    .btn-cancel:hover {
+        background-color: #4b5563;
+    }
+
+    .btn-delete {
+        background-color: #ef4444;
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background-color: #dc2626;
+    }
+
+    .custom-categories-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 15px;
+        margin-bottom: 10px;
+    }
+
+    .custom-categories-header strong {
+        font-size: 0.9rem;
+    }
     </style>
 </head>
 <body>
@@ -311,10 +397,14 @@
                                 <div class="custom-category-input">
                                     <input type="text" 
                                            id="customCategoryInput" 
-                                           placeholder="Enter category name">
+                                           placeholder="Enter category name"
+                                           onkeypress="handleCustomCategoryKeypress(event)">
                                     <button type="button" class="btn-small" onclick="addCustomCategory()">Add Custom</button>
                                 </div>
                                 <input type="hidden" id="customCategoriesField" name="custom_categories" value="">
+                                
+                                <!-- Custom categories list with edit/delete -->
+                                <div id="customCategoriesList" class="custom-categories-list"></div>
                             </div>
 
                             <div id="selectedCategoriesDisplay" class="selected-categories-display" style="display: none;">
@@ -374,7 +464,19 @@
 </div>
 
 <script>
-    let customCategories = JSON.parse('{{ existing_custom_categories|default:"[]"|escapejs }}');
+    // Parse existing custom categories from Django context
+    let customCategories = [];
+    try {
+        const rawData = '{{ existing_custom_categories_json|escapejs }}';
+        if (rawData && rawData !== 'None' && rawData !== '') {
+            customCategories = JSON.parse(rawData);
+        }
+    } catch (e) {
+        console.error('Error parsing custom categories:', e);
+        customCategories = [];
+    }
+    let editingIndex = -1; // Track which category is being edited
+    
     document.addEventListener('DOMContentLoaded', function() {
         const priceInput = document.querySelector('input[name="price"]');
         if (priceInput) {
@@ -390,6 +492,7 @@
         }
 
         initializeCategorySelection();
+        renderCustomCategoriesList();
     });
 
     function initializeCategorySelection() {
@@ -416,6 +519,13 @@
         updateCategoryDisplay();
     }
 
+    function handleCustomCategoryKeypress(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            addCustomCategory();
+        }
+    }
+
     function addCustomCategory() {
         const customInput = document.getElementById('customCategoryInput');
         const customValue = customInput.value.trim();
@@ -431,16 +541,128 @@
         }
 
         customCategories.push(customValue);
-        document.getElementById('customCategoriesField').value = JSON.stringify(customCategories);
+        updateCustomCategoriesField();
         customInput.value = '';
+        renderCustomCategoriesList();
         updateCategoryDisplay();
+    }
+
+    function updateCustomCategoriesField() {
+        document.getElementById('customCategoriesField').value = JSON.stringify(customCategories);
+    }
+
+    function renderCustomCategoriesList() {
+        const container = document.getElementById('customCategoriesList');
+        
+        if (customCategories.length === 0) {
+            container.innerHTML = '';
+            return;
+        }
+        
+        let html = '<div class="custom-categories-header"><strong>Your Custom Categories:</strong></div>';
+        
+        customCategories.forEach((cat, index) => {
+            if (editingIndex === index) {
+                // Render edit mode
+                html += `
+                    <div class="custom-category-item" data-index="${index}">
+                        <input type="text" 
+                               id="editCategoryInput_${index}" 
+                               value="${escapeHtml(cat)}"
+                               onkeypress="handleEditKeypress(event, ${index})">
+                        <button type="button" class="btn-icon btn-save" onclick="saveCustomCategory(${index})">Save</button>
+                        <button type="button" class="btn-icon btn-cancel" onclick="cancelEdit()">Cancel</button>
+                    </div>
+                `;
+            } else {
+                // Render view mode
+                html += `
+                    <div class="custom-category-item" data-index="${index}">
+                        <span class="category-name">${escapeHtml(cat)}</span>
+                        <button type="button" class="btn-icon btn-edit" onclick="startEditCustomCategory(${index})">Edit</button>
+                        <button type="button" class="btn-icon btn-delete" onclick="deleteCustomCategory(${index})">Delete</button>
+                    </div>
+                `;
+            }
+        });
+        
+        container.innerHTML = html;
+        
+        // Focus the edit input if in edit mode
+        if (editingIndex >= 0) {
+            const editInput = document.getElementById(`editCategoryInput_${editingIndex}`);
+            if (editInput) {
+                editInput.focus();
+                editInput.select();
+            }
+        }
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function startEditCustomCategory(index) {
+        editingIndex = index;
+        renderCustomCategoriesList();
+    }
+
+    function handleEditKeypress(event, index) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            saveCustomCategory(index);
+        } else if (event.key === 'Escape') {
+            cancelEdit();
+        }
+    }
+
+    function saveCustomCategory(index) {
+        const input = document.getElementById(`editCategoryInput_${index}`);
+        const newValue = input.value.trim();
+        
+        if (!newValue) {
+            alert('Category name cannot be empty');
+            return;
+        }
+        
+        // Check for duplicates (excluding current item)
+        const isDuplicate = customCategories.some((cat, i) => i !== index && cat === newValue);
+        if (isDuplicate) {
+            alert('This category name already exists!');
+            return;
+        }
+        
+        customCategories[index] = newValue;
+        editingIndex = -1;
+        updateCustomCategoriesField();
+        renderCustomCategoriesList();
+        updateCategoryDisplay();
+    }
+
+    function cancelEdit() {
+        editingIndex = -1;
+        renderCustomCategoriesList();
+    }
+
+    function deleteCustomCategory(index) {
+        const categoryName = customCategories[index];
+        if (confirm(`Delete custom category "${categoryName}"?`)) {
+            customCategories.splice(index, 1);
+            editingIndex = -1;
+            updateCustomCategoriesField();
+            renderCustomCategoriesList();
+            updateCategoryDisplay();
+        }
     }
 
     function removeCustomCategory(categoryName) {
         const index = customCategories.indexOf(categoryName);
         if (index > -1) {
             customCategories.splice(index, 1);
-            document.getElementById('customCategoriesField').value = JSON.stringify(customCategories);
+            updateCustomCategoriesField();
+            renderCustomCategoriesList();
             updateCategoryDisplay();
         }
     }
@@ -463,14 +685,7 @@
         customCategories.forEach(cat => {
             const tag = document.createElement('span');
             tag.className = 'selected-category-tag custom-tag';
-            tag.style.cursor = 'pointer';
-            tag.title = 'Click to remove';
-            tag.innerHTML = cat + ' (Custom) ×';
-            tag.onclick = function() {
-                if (confirm('Remove custom category "' + cat + '"?')) {
-                    removeCustomCategory(cat);
-                }
-            };
+            tag.textContent = cat + ' (Custom)';
             tagsContainer.appendChild(tag);
         });
         
@@ -490,5 +705,6 @@
             return false;
         }
     });
-</script></body>
+</script>
+</body>
 </html>
