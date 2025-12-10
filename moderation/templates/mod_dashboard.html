@@ -1,0 +1,160 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Marketplace</title>
+    <link rel="stylesheet" href="{% static 'css/global.css' %}">
+    
+    <style>
+    /* Remove default link styling */
+    a {
+        text-decoration: none;
+        line-height: normal;
+        color: inherit; 
+    }
+
+    .main-content {
+        width: 100%;
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 32px 40px;
+    }
+
+    .panel-group {
+        display: flex;
+        align-items: top;
+        justify-content: space-between;
+        gap: 30px
+    }
+
+    .panel {
+        flex: 1;
+        padding: 10px 24px;
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    .panel-item {
+        display: block;
+        padding: 10px 10px;
+        margin: 8px;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .panel-item:hover {
+        background: #f3f4f6;
+        border-color: #e5e7eb;
+    }
+
+    .panel-item h3 {
+        font-size: 1rem;
+        margin: 3px;
+        
+    }
+    .panel-item p {
+        font-size: 0.75rem;
+        margin: 3px;
+    }
+
+    /* HEADER */
+    header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 24px;
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+    }
+
+    header h1 { margin: 0; font-size: 1.25rem; }
+
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+
+    .header-btn {
+        background: #2563eb;
+        color: #ffffff;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .header-btn:hover { background: #1d4ed8; }
+
+    @media (max-width: 700px) {
+        .header-actions { gap: 6px; }
+        .header-btn { padding: 6px 10px; font-size: 0.95rem; }
+    }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="{% url 'homepage' %}">
+            <h1>UVAMarket</h1>
+        </a>
+        <div class="header-actions">
+            <!-- Notification Bell Icon -->
+            <a href="{% url 'notification_list' %}" style="position: relative; text-decoration: none; font-size: 1.5rem; display: flex; align-items: center;">
+                🔔
+                {% if unread_notification_count > 0 %}
+                    <span style="position: absolute; top: -8px; right: -8px; background: #ef4444; color: white; font-size: 0.7rem; padding: 2px 6px; border-radius: 10px; font-weight: bold;">
+                        {{ unread_notification_count }}
+                    </span>
+                {% endif %}
+            </a>
+            
+            <a href="{% url 'lobby' %}">
+                <button class="header-btn messages-btn">Messages</button>
+            </a>
+            <a href="{% url 'profile_by_username' user.username %}">
+                <button class="header-btn profile-btn">Profile</button>
+            </a>
+        </div>
+    </header>
+    <div class="main-content">
+        <h3>Mod Dashboard</h3>
+        <div class="panel-group">
+            <div class="panel">
+                <h2>Reports</h2>
+                <p>Click for details</p>
+                {% for report in reports %}
+                <a href="{% url 'report' report.pk %}" class="panel-item">
+                    <h3>{{ report.recipient.username }}: {{ report.category }}</h3>
+                    <p>From {{ report.reporter.username }}</p>
+                </a>
+                {% endfor %}
+            </div>
+
+            <div class="panel">
+                <h2>Banned Users</h2>
+                <p>Click to unban</p>
+                {% for banned_user in banned_users %}
+                <a href="{% url 'unban_user' banned_user.username %}" class="panel-item">
+                    <h3>{{ banned_user.username }}</h3>
+                </a>
+                {% endfor %}
+            </div>
+
+            <div class="panel">
+                <h2>Muted Users</h2>
+                <p>Click to unmute</p>
+                {% for muted_user in muted_users %}
+                <a href="{% url 'unmute_user' muted_user.username %}" class="panel-item">
+                    <h3>{{ muted_user.username }}</h3>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -363,6 +363,11 @@
             {% endif %}
         </a>
         
+        {% if user.is_staff or user.is_superuser %}
+        <a href="{% url 'mod_dashboard' %}">
+            <button class="header-btn messages-btn">Mod Dashboard</button>
+        </a>
+        {% endif %}
         <a href="{% url 'lobby' %}">
             <button class="header-btn messages-btn">Messages</button>
         </a>

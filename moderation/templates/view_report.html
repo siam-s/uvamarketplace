@@ -1,0 +1,209 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report for user {{ report.recipient.username }}</title>
+    <style>
+        a { text-decoration: none; color: inherit; }
+
+        .main-content {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 32px 40px;
+        }
+
+        /* Information sections */
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #111827;
+            margin-top: 3px;
+            margin-bottom: 12px;
+        }
+
+        .info-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .user-section {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .user-card {
+            flex: 1;
+            padding: 10px 24px;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: top;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .user-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .user-details h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+
+        .info-box {
+            padding: 3px 10px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .info-text {
+            color: #4b5563;
+            line-height: 1.4;
+            white-space: pre-wrap;
+        }
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .btn {
+            line-height: 1;
+            display: block;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .btn-user {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-user:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-moderate {
+            flex: 1;
+            background: #dc2626;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-moderate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-resolve {
+            flex: 1;
+            background: #126e18;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-resolve:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.4);
+        }
+    
+    </style>
+</head>
+
+<body>
+    <div class="main-content">
+        <h1>Manage Report</h1>
+
+        <div class="info-section">
+            <div class="user-section">
+                <!-- Reporter Card -->
+                <div class="user-card">
+                    <h2 class="section-title">Reporter:</h2>
+                    <div class="user-info">
+                        <div class="user-avatar">
+                            {{ report.reporter.username|slice:":1"|upper }}
+                        </div>
+                        <div class="user-details">
+                            <h3>{{ report.reporter.username }}</h3>
+                        </div>
+                    </div>
+                    <p class="btn btn-user"> <a href="{% url 'profile_by_username' report.reporter.username %}"> View User</a></p>
+
+                </div>
+                <!-- Recipient Card -->
+                <div class="user-card">
+                    <h2 class="section-title">Recipient:</h2>
+                    <div class="user-info">
+                        <div class="user-avatar">
+                            {{ report.recipient.username|slice:":1"|upper }}
+                        </div>
+                        <div class="user-details">
+                            <h3>{{ report.recipient.username }}</h3>
+                        </div>
+                    </div>
+                    <p class="btn btn-user"> <a href="{% url 'profile_by_username' report.recipient.username %}"> View User</a></p>
+
+                </div>
+            </div>
+            <!-- Report Info -->
+             <div class="info-box">
+                <h2 class="info-title">Date</h2>
+                <p class="info-text">{{ report.created_at }}</p>
+            </div>
+            <div class="info-box">
+                <h2 class="info-title">Category</h2>
+                <p class="info-text">{{ report.category }}</p>
+            </div>
+            <div class="info-box">
+                <h2 class="info-title">Reason</h2>
+                <p class="info-text">{{ report.reason }}</p>
+            </div>
+            <!-- Action Buttons -->
+            <div class="btn-group">
+                <a href="{% url 'mod_menu' report.recipient.username %}"><p class="btn btn-moderate">🚫 Moderate</a></p>
+                <a href="{% url 'resolve_report' report.pk %}"><p class="btn btn-resolve">✓ Resolve</a></p>
+                <a href="{% url 'mod_dashboard' %}"><p class="btn btn-user">Return to mod dashboard</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

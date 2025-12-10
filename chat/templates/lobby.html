@@ -222,6 +222,7 @@
         color: white;
         border: none;
         padding: 6px 14px;
+        margin: 0px 2px;
         border-radius: 6px;
         font-size: 0.8rem;
         font-weight: 600;
@@ -379,13 +380,18 @@
                         </button>
                     </form>
 
+                    <a href="{% url 'create_report' u.username %}" type="submit" class="mod-btn" style="text-decoration: none;">
+                        Report
+                    </a>
                     {% if user.is_staff or user.is_superuser %}
+                      {% if not u.is_staff and not u.is_superuser %}
                         <form action="{% url 'mod_menu' u.username %}" method="post" style="margin: 0;">
                             {% csrf_token %}
                             <button type="submit" class="mod-btn">
                                 Moderate
                             </button>
                         </form>
+                      {% endif %}
                     {% endif %}
                 </div>
             {% endif %}
