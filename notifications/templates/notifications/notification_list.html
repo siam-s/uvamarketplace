@@ -82,6 +82,7 @@
             border-radius: 12px;
             padding: 16px;
             display: flex;
+            width: 100%;
             gap: 16px;
             align-items: flex-start;
             transition: all 0.2s;
@@ -240,23 +241,24 @@
                         <div class="notification-time">{{ notification.created_at|timesince }} ago</div>
                     </div>
                     <div class="notification-actions">
-    {% if notification.link %}
-        {% if not notification.is_read %}
-            <form method="post" action="{% url 'mark_notification_read' notification.id %}" style="display: inline;">
-                {% csrf_token %}
-            </form>
-        {% endif %}
-    {% elif not notification.is_read %}
-        <form method="post" action="{% url 'mark_notification_read' notification.id %}" style="display: inline;">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.75rem;">Mark Read</button>
-        </form>
-    {% endif %}
-    <form method="post" action="{% url 'delete_notification' notification.id %}" style="display: inline;">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-danger">×</button>
-    </form>
-</div>
+                        {% if notification.link %}
+                            {% if not notification.is_read %}
+                                <form method="post" action="{% url 'mark_notification_read' notification.id %}" style="display: inline;">
+                                    {% csrf_token %}
+                                </form>
+                            {% endif %}
+                        {% elif not notification.is_read %}
+                            <form method="post" action="{% url 'mark_notification_read' notification.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.75rem;">Mark Read</button>
+                            </form>
+                        {% endif %}
+                        <form method="post" action="{% url 'delete_notification' notification.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">×</button>
+                        </form>
+                    </div>
+                </div>
             {% empty %}
                 <div class="empty-state">
                     <h3>No Notifications</h3>
