@@ -32,4 +32,5 @@ urlpatterns = [
     path('verify/', include("verification.urls")), # verification app
     path('listings/', include("listings.urls")), # listings app
     path('profile/<str:username>/', views.UserProfileView.as_view(), name='profile'),
+    path('notifications/', include('notifications.urls')), # notifications app
 ]

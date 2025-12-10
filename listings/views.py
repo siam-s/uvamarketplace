@@ -7,6 +7,8 @@ from django.urls import reverse_lazy
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import CreateView, DetailView, UpdateView, DeleteView
+from notifications.models import Notification
+from django.contrib.auth.models import User
 
 @login_required
 def create_listing(request):
@@ -33,13 +35,24 @@ def create_listing(request):
             if video:
                 ListingMedia.objects.create(listing=new_listing, file=video, is_video=True)
 
+            # Notify all other users about the new listing
+            other_users = User.objects.exclude(id=request.user.id)
+            for user in other_users:
+                Notification.objects.create(
+                    recipient=user,
+                    sender=request.user,
+                    notification_type='listing',
+                    title='New Listing Posted',
+                    message=f'{request.user.username} posted "{new_listing.title}" for ${new_listing.price}',
+                    link=f'/listings/{new_listing.pk}/'
+                )
+
             return redirect('marketplace_dashboard')
     else:
         form = ListingForm()
         media_form = ListingMediaForm()
 
     return render(request, 'listing_create.html', {'form': form, 'media_form': media_form})
-
 
 class ListingCreateView(LoginRequiredMixin, CreateView):
     model = Listing

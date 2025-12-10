@@ -1,0 +1,269 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | UVAMarket</title>
+    <link rel="stylesheet" href="{% static 'css/global.css' %}">
+    <style>
+        .notifications-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .notifications-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .notifications-header h1 {
+            margin: 0;
+            font-size: 1.75rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background-color: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        .notification-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .notification-item {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            transition: all 0.2s;
+        }
+
+        .notification-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .notification-item.unread {
+            background: #eff6ff;
+            border-color: #2563eb;
+        }
+
+        .notification-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.25rem;
+        }
+
+        .notification-icon.listing {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .notification-icon.message {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .notification-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+
+        .notification-message {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .notification-time {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .notification-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .notification-actions .btn {
+            padding: 6px 12px;
+            font-size: 0.75rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 2px dashed #e5e7eb;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 0.5rem 0;
+            color: #374151;
+        }
+
+        .empty-state p {
+            color: #6b7280;
+            margin: 0;
+        }
+
+        .unread-badge {
+            background: #ef4444;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="{% url 'homepage' %}">
+            <h1>UVAMarket</h1>
+        </a>
+        {% if user.is_authenticated %}
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <a href="{% url 'notification_list' %}" style="position: relative; text-decoration: none; font-size: 1.5rem;">
+                    🔔
+                    {% if unread_notification_count > 0 %}
+                        <span style="position: absolute; top: -8px; right: -8px; background: #ef4444; color: white; font-size: 0.7rem; padding: 2px 6px; border-radius: 10px; font-weight: bold;">
+                            {{ unread_notification_count }}
+                        </span>
+                    {% endif %}
+                </a>
+                <a href="{% url 'logout' %}">
+                    <button>Logout</button>
+                </a>
+            </div>
+        {% endif %}
+    </header>
+
+    <main class="notifications-container">
+        <div class="notifications-header">
+            <h1>
+                Notifications
+                {% if unread_count > 0 %}
+                    <span class="unread-badge">{{ unread_count }} new</span>
+                {% endif %}
+            </h1>
+            <div class="header-actions">
+                {% if notifications %}
+                    <form method="post" action="{% url 'mark_all_notifications_read' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary">Mark All Read</button>
+                    </form>
+                    <form method="post" action="{% url 'clear_all_notifications' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Clear all notifications?')">Clear All</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="notification-list">
+            {% for notification in notifications %}
+                <div class="notification-item {% if not notification.is_read %}unread{% endif %}">
+                    <div class="notification-icon {{ notification.notification_type }}">
+                        {% if notification.notification_type == 'listing' %}
+                            🛍️
+                        {% else %}
+                            ✉️
+                        {% endif %}
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">{{ notification.title }}</div>
+                        <div class="notification-message">{{ notification.message }}</div>
+                        <div class="notification-time">{{ notification.created_at|timesince }} ago</div>
+                    </div>
+                    <div class="notification-actions">
+    {% if notification.link %}
+        {% if not notification.is_read %}
+            <form method="post" action="{% url 'mark_notification_read' notification.id %}" style="display: inline;">
+                {% csrf_token %}
+            </form>
+        {% endif %}
+    {% elif not notification.is_read %}
+        <form method="post" action="{% url 'mark_notification_read' notification.id %}" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.75rem;">Mark Read</button>
+        </form>
+    {% endif %}
+    <form method="post" action="{% url 'delete_notification' notification.id %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">×</button>
+    </form>
+</div>
+            {% empty %}
+                <div class="empty-state">
+                    <h3>No Notifications</h3>
+                    <p>You're all caught up!</p>
+                </div>
+            {% endfor %}
+        </div>
+    </main>
+</body>
+</html>

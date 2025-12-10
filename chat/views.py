@@ -5,7 +5,7 @@ from .models import ChatRoom
 from django.contrib.auth.models import User
 from moderation.models import Mute
 from datetime import datetime, timezone
-from .models import ChatRoom, Message, Notification
+from .models import ChatRoom, Message
 from django.views.decorators.http import require_POST
 from django.http import JsonResponse
 

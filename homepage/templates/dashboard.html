@@ -351,8 +351,18 @@
 <header>
     <a href="{% url 'homepage' %}">
         <h1>UVAMarket</h1>
-      </a>
+    </a>
     <div class="header-actions">
+        <!-- Notification Bell Icon -->
+        <a href="{% url 'notification_list' %}" style="position: relative; text-decoration: none; font-size: 1.5rem; display: flex; align-items: center;">
+            🔔
+            {% if unread_notification_count > 0 %}
+                <span style="position: absolute; top: -8px; right: -8px; background: #ef4444; color: white; font-size: 0.7rem; padding: 2px 6px; border-radius: 10px; font-weight: bold;">
+                    {{ unread_notification_count }}
+                </span>
+            {% endif %}
+        </a>
+        
         <a href="{% url 'lobby' %}">
             <button class="header-btn messages-btn">Messages</button>
         </a>

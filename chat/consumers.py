@@ -45,7 +45,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
         message = text_data_json['message']
 
         room = await self.get_room_by_unique_id(self.unique_id)
-        msg = await self.create_message(room, user, message) 
+        msg = await self.create_message(room, user, message)
+        
+        # Create notifications for other members in the room
+        await self.create_message_notifications(room, user, message)
         
         await self.channel_layer.group_send(
             self.room_group_name,
@@ -63,10 +66,32 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'sender': event['sender'],
             'timestamp': event['timestamp'],
         }))
+
     @database_sync_to_async
     def get_room_by_unique_id(self, uid):
         from .models import ChatRoom
         return ChatRoom.objects.get(unique_id=uid)
+
+    @database_sync_to_async
+    def create_message_notifications(self, room, sender, message_content):
+        from notifications.models import Notification
+        
+        # Get all members except the sender
+        other_members = room.members.exclude(id=sender.id)
+        
+        # Truncate message for notification
+        preview = message_content[:50] + '...' if len(message_content) > 50 else message_content
+        
+        for member in other_members:
+            Notification.objects.create(
+                recipient=member,
+                sender=sender,
+                notification_type='message',
+                title=f'New message from {sender.username}',
+                message=preview,
+                link=f'/chat/{room.unique_id}/'
+            )
+
     @staticmethod
     async def get_room(room_name):
         from .models import ChatRoom
@@ -91,6 +116,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
         def _create():
             return Message.objects.create(room=room, sender=user, content=content)
         return await _create()
+
+
 class NotificationConsumer(AsyncWebsocketConsumer):
     async def connect(self):
         self.user = self.scope["user"]
@@ -104,6 +131,7 @@ class NotificationConsumer(AsyncWebsocketConsumer):
     async def disconnect(self, close_code):
         if self.user.is_authenticated:
             await self.channel_layer.group_discard(self.group_name, self.channel_name)
+
     async def send_notification(self, event):
         await self.send(text_data=json.dumps({
             'message': event['message'],
@@ -111,12 +139,13 @@ class NotificationConsumer(AsyncWebsocketConsumer):
             'notification_id': event['notification_id'],
             'actor_name': event['actor_name']
         }))
+
+
 @staticmethod
 async def get_room(unique_id):
     from .models import ChatRoom
     from channels.db import database_sync_to_async
     @database_sync_to_async
     def _get():
-        # Query by unique_id to ensure exactly ONE room is returned
         return ChatRoom.objects.get(unique_id=unique_id)
     return await _get()
