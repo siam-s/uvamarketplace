@@ -132,7 +132,12 @@
                     <h3>{{ report.recipient.username }}: {{ report.category }}</h3>
                     <p>From {{ report.reporter.username }}</p>
                 </a>
+                {% empty %}
+                <div class="panel-item">
+                    <h3>No reports to review.</h3>
+                </div>
                 {% endfor %}
+                
             </div>
 
             <div class="panel">
@@ -142,6 +147,10 @@
                 <a href="{% url 'unban_user' banned_user.username %}" class="panel-item">
                     <h3>{{ banned_user.username }}</h3>
                 </a>
+                {% empty %}
+                <div class="panel-item">
+                    <h3>No banned users.</h3>
+                </div>
                 {% endfor %}
             </div>
 
@@ -152,6 +161,10 @@
                 <a href="{% url 'unmute_user' muted_user.username %}" class="panel-item">
                     <h3>{{ muted_user.username }}</h3>
                 </a>
+                {% empty %}
+                <div class="panel-item">
+                    <h3>No muted users.</h3>
+                </div>
                 {% endfor %}
             </div>
         </div>

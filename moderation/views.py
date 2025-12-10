@@ -47,7 +47,6 @@ def mod_dashboard(request):
         raise Http404("Page not found")
     
     reports = Report.objects.all()
-    print(timezone.now())
     banned_users = User.objects.filter(ban__end_time__gt=timezone.now()).distinct()
     muted_users = User.objects.filter(mute__end_time__gt=timezone.now()).distinct()
 
