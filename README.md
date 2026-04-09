@@ -1,5 +1,14 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/k4pNZww7)
-
 # UVA Marketplace
-### Temporary name
-[Link](https://uva-marketplace-a230050dc51c.herokuapp.com/)
+**A site made by students, for students.**
+<img width="1919" height="868" alt="Screenshot 2026-04-09 123655" src="https://github.com/user-attachments/assets/81244124-e09d-4736-85cb-575b2e1f0824" />
+
+
+This is a mock marketplace for UVA students to buy and sell items to other UVA students. 
+
+Site features include:
+- Secure login using OAuth or personal email with email verification.
+- Easy listings with image and video
+- Customizable profiles
+- Group and private messaging
+
+For more, visit the wesbite [here](https://uva-marketplace-a230050dc51c.herokuapp.com/)!
